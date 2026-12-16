@@ -9,6 +9,10 @@ import { useTheme } from "@/theme/useTheme";
 export const tabIds = ["arrivals", "map", "friends", "leaderboard", "profile"] as const;
 export type TabId = (typeof tabIds)[number];
 
+export function isTabId(value: string): value is TabId {
+  return (tabIds as readonly string[]).includes(value);
+}
+
 const tabItems: { id: TabId; label: string }[] = [
   { id: "arrivals", label: "Arrivals" },
   { id: "map", label: "Map" },

@@ -1,5 +1,15 @@
-import { BootstrapScreen } from "@/screens/BootstrapScreen";
+import { Redirect } from "expo-router";
+
+import { useAuth } from "@/features/auth/AuthProvider";
 
 export default function IndexRoute() {
-  return <BootstrapScreen />;
+  const { status } = useAuth();
+
+  if (status === "loading") {
+    return null;
+  }
+  if (status === "signed-in") {
+    return <Redirect href="/(app)/arrivals" />;
+  }
+  return <Redirect href="/(auth)/sign-in" />;
 }

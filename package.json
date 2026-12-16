@@ -57,7 +57,7 @@
     "ios": "expo run:ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest --ci --watchAll=false",
+    "test": "jest --ci --all",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
