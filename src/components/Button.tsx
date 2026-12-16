@@ -14,6 +14,13 @@ type ButtonProps = {
   tone?: ButtonTone;
   state?: ButtonState;
   style?: StyleProp<ViewStyle>;
+  /** Stretch the button to the parent width. */
+  fullWidth?: boolean;
+  /**
+   * Primary stroke, shadow, and label. Defaults to `theme.border`.
+   * Accent buttons on the sign-in screen stay ink in both modes.
+   */
+  outlineColor?: string;
 };
 
 export function Button({
@@ -22,6 +29,8 @@ export function Button({
   tone = "primary",
   state = "default",
   style,
+  fullWidth = false,
+  outlineColor,
 }: ButtonProps) {
   const { theme } = useTheme();
   const disabled = state === "disabled";
@@ -32,7 +41,15 @@ export function Button({
       : tone === "ghost"
         ? theme.pop
         : theme.accent;
-  const labelColor = disabled ? theme.textMuted : tone === "secondary" ? theme.text : theme.border;
+  const outline = outlineColor ?? theme.border;
+  const stroke = tone === "primary" ? outline : theme.border;
+  const labelColor = disabled
+    ? theme.textMuted
+    : tone === "secondary"
+      ? theme.text
+      : tone === "ghost"
+        ? theme.border
+        : outline;
 
   return (
     <Pressable
@@ -40,20 +57,24 @@ export function Button({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={style}
+      style={[fullWidth ? { alignSelf: "stretch" } : null, style]}
     >
       {({ pressed }) => {
         const showShadow = state === "default" && !pressed;
         return (
-          <HardShadow color={showShadow ? theme.border : "transparent"}>
+          <HardShadow
+            color={showShadow ? stroke : "transparent"}
+            style={fullWidth ? { alignSelf: "stretch" } : undefined}
+          >
             <View
               style={{
                 height: 48,
                 paddingHorizontal: spacing.space16,
                 alignItems: "center",
                 justifyContent: "center",
+                alignSelf: fullWidth ? "stretch" : undefined,
                 backgroundColor,
-                borderColor: theme.border,
+                borderColor: stroke,
                 borderWidth: borderWidthEmphasis,
                 borderRadius: radius.card,
               }}

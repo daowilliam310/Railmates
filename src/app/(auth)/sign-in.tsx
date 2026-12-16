@@ -10,7 +10,10 @@ export default function SignInRoute() {
 
   return (
     <SignInScreen
-      onContinue={() => signIn(jamieLee)}
+      onSignIn={() => {
+        // TODO: account service. The password is not stored. Apple and Google are not connected.
+        signIn(jamieLee);
+      }}
       onCreateAccount={() => router.push("/(auth)/create-account")}
     />
   );

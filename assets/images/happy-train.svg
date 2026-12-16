@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="104" height="112" viewBox="0 0 104 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Editable line art" clip-path="url(#clip0_0_33)">
+<path id="Illustration path 1" d="M17 82C10 69 10 53 16 39C23 20 40 10 60 14C78 17 89 28 93 46C98 66 88 86 73 94C53 104 28 97 17 82Z" fill="#1F2A37"/>
+<path id="Illustration path 2" d="M13 78C6 65 6 49 12 35C19 16 36 6 56 10C74 13 85 24 89 42C94 62 84 82 69 90C49 100 24 93 13 78Z" fill="#FFF8EC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 3" d="M31 72L25 82M66 72L72 82M30 80H66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 4" d="M24 39C24 31 31 25 46 25H54C68 25 76 31 76 39V62C76 69 70 75 63 75H37C30 75 24 69 24 62V39Z" fill="#F26B3A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 5" d="M31 40C31 35 36 32 42 32H58C65 32 69 35 69 40V52H31V40Z" fill="#DAF2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 6" d="M42 42H42.1M57.1 42H57.2M45.2 46C48.2 50 52.2 50 55.2 46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 7" d="M34 66.8C36.0987 66.8 37.8 65.0987 37.8 63C37.8 60.9013 36.0987 59.2 34 59.2C31.9013 59.2 30.2 60.9013 30.2 63C30.2 65.0987 31.9013 66.8 34 66.8Z" fill="#FFF8EC" stroke-width="2.6" stroke="#1F2A37"/>
+<path id="Illustration path 8" d="M66 66.8C68.0987 66.8 69.8 65.0987 69.8 63C69.8 60.9013 68.0987 59.2 66 59.2C63.9013 59.2 62.2 60.9013 62.2 63C62.2 65.0987 63.9013 66.8 66 66.8Z" fill="#FFF8EC" stroke-width="2.6" stroke="#1F2A37"/>
+<path id="Illustration path 9" d="M88 13C89 19 91 21 96 22C91 23 89 26 88 31C87 26 85 23 80 22C85 21 87 19 88 13Z" fill="#F26B3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+<path id="Illustration path 10" d="M8 87L11 93L17 96L11 99L8 105L5 99L0 96L5 93L8 87Z" fill="#2FA58F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2A37"/>
+</g>
+<defs>
+<clipPath id="clip0_0_33">
+<rect width="104" height="112" fill="white"/>
+</clipPath>
+</defs>
+</svg>

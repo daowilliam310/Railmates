@@ -10,42 +10,58 @@ function replaceText(input: { props: { onChangeText?: (text: string) => void } }
 }
 
 describe("auth screens", () => {
-  test("continues and opens create account", async () => {
-    const onContinue = jest.fn();
+  test("signs in from email, Apple, or Google, and opens sign up", async () => {
+    const onSignIn = jest.fn();
     const onCreateAccount = jest.fn();
-    const { getByText } = await render(
+    const { getByLabelText, getByText } = await render(
       <ThemeProvider>
-        <SignInScreen onContinue={onContinue} onCreateAccount={onCreateAccount} />
+        <SignInScreen onSignIn={onSignIn} onCreateAccount={onCreateAccount} />
       </ThemeProvider>,
     );
 
-    await fireEvent.press(getByText("Continue"));
-    await fireEvent.press(getByText("Create account"));
-    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(getByText("Welcome aboard")).toBeTruthy();
+    expect(getByText("Railmates")).toBeTruthy();
+    expect(getByLabelText("Password").props.secureTextEntry).toBe(true);
+
+    await fireEvent.press(getByText("Sign in"));
+    await fireEvent.press(getByText("Continue with Apple"));
+    await fireEvent.press(getByText("Continue with Google"));
+    await fireEvent.press(getByText("Sign up"));
+    expect(onSignIn).toHaveBeenCalledTimes(3);
     expect(onCreateAccount).toHaveBeenCalledTimes(1);
-  });
+  }, 20000);
 
-  test("requires a name and email before creating an account", async () => {
-    const onSubmit = jest.fn();
-    const { getByLabelText, getByRole, getByText } = await render(
+  test("creates an account from an email and can return to sign in", async () => {
+    const onCreateAccount = jest.fn();
+    const onSocialSignIn = jest.fn();
+    const onSignIn = jest.fn();
+    const { getByLabelText, getByText } = await render(
       <ThemeProvider>
-        <CreateAccountScreen onSubmit={onSubmit} />
+        <CreateAccountScreen
+          onCreateAccount={onCreateAccount}
+          onSocialSignIn={onSocialSignIn}
+          onSignIn={onSignIn}
+        />
       </ThemeProvider>,
     );
 
-    await fireEvent.press(getByText("Continue"));
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(getByText("Create your account")).toBeTruthy();
+    expect(getByLabelText("Password").props.secureTextEntry).toBe(true);
+
+    await fireEvent.press(getByText("Create account"));
+    expect(onCreateAccount).not.toHaveBeenCalled();
 
     await act(() => {
-      replaceText(getByLabelText("Name"), "Ava Chen");
-      replaceText(getByLabelText("Email"), "ava@railmates.app");
+      replaceText(getByLabelText("Email"), "ava.chen@railmates.app");
     });
-    await fireEvent.press(getByRole("button", { name: "Continue" }));
-    expect(onSubmit).toHaveBeenCalledWith({
-      displayName: "Ava Chen",
-      email: "ava@railmates.app",
-    });
-  });
+    await fireEvent.press(getByText("Create account"));
+    await fireEvent.press(getByText("Continue with Apple"));
+    await fireEvent.press(getByText("Continue with Google"));
+    await fireEvent.press(getByText("Sign in"));
+    expect(onCreateAccount).toHaveBeenCalledWith("ava.chen@railmates.app");
+    expect(onSocialSignIn).toHaveBeenCalledTimes(2);
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+  }, 20000);
 
   test("signs out from profile", async () => {
     const onSignOut = jest.fn();

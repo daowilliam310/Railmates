@@ -31,11 +31,13 @@ export const spacing = {
   space5: 5,
   space7: 7,
   space8: 8,
+  space9: 9,
   space10: 10,
   space11: 11,
   space12: 12,
   space13: 13,
   space16: 16,
+  space17: 17,
   space24: 24,
   space32: 32,
 } as const;

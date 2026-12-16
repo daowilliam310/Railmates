@@ -12,6 +12,7 @@ type InputProps = {
   accessibilityLabel: string;
   keyboardType?: TextInputProps["keyboardType"];
   secureTextEntry?: boolean;
+  placeholderColor?: string;
 };
 
 export function Input({
@@ -21,6 +22,7 @@ export function Input({
   accessibilityLabel,
   keyboardType,
   secureTextEntry,
+  placeholderColor,
 }: InputProps) {
   const { theme } = useTheme();
 
@@ -31,7 +33,7 @@ export function Input({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={theme.text}
+        placeholderTextColor={placeholderColor ?? theme.text}
         keyboardType={keyboardType}
         secureTextEntry={secureTextEntry}
         autoCapitalize="none"
