@@ -7,6 +7,7 @@ import Svg, { Path } from "react-native-svg";
 
 type IconProps = {
   color: string;
+  filled?: boolean;
 };
 
 const stroke = {
@@ -93,7 +94,7 @@ export function BackIcon({ color }: IconProps) {
   );
 }
 
-export function StarIcon({ color }: IconProps) {
+export function StarIcon({ color, filled = false }: IconProps) {
   return (
     <Svg width={21} height={21} viewBox="0 0 21 21" fill="none">
       <Path
@@ -101,6 +102,7 @@ export function StarIcon({ color }: IconProps) {
         stroke={color}
         strokeWidth={1.9845}
         {...stroke}
+        fill={filled ? color : "none"}
       />
     </Svg>
   );

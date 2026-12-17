@@ -17,8 +17,8 @@ type ButtonProps = {
   /** Stretch the button to the parent width. */
   fullWidth?: boolean;
   /**
-   * Primary stroke, shadow, and label. Defaults to `theme.border`.
-   * Accent buttons on the sign-in screen stay ink in both modes.
+   * Stroke, shadow, and label for primary and ghost buttons. Defaults to `theme.border`.
+   * Sign-in and View live map stay ink in both modes.
    */
   outlineColor?: string;
 };
@@ -42,14 +42,8 @@ export function Button({
         ? theme.pop
         : theme.accent;
   const outline = outlineColor ?? theme.border;
-  const stroke = tone === "primary" ? outline : theme.border;
-  const labelColor = disabled
-    ? theme.textMuted
-    : tone === "secondary"
-      ? theme.text
-      : tone === "ghost"
-        ? theme.border
-        : outline;
+  const stroke = tone === "secondary" ? theme.border : outline;
+  const labelColor = disabled ? theme.textMuted : tone === "secondary" ? theme.text : outline;
 
   return (
     <Pressable

@@ -1,8 +1,11 @@
+import { useRouter } from "expo-router";
+
 import { agencies } from "@/data/mock/agencies";
 import { arrivalsForStation, nearbyStations } from "@/data/mock/selectors";
 import { ArrivalsScreen } from "@/screens/ArrivalsScreen";
 
 export default function ArrivalsRoute() {
+  const router = useRouter();
   const agencyName = agencies.find((agency) => agency.agencyId === "bart")?.name ?? "BART";
   const stations = nearbyStations("bart").map((station) => ({
     stationId: station.stationId,
@@ -21,8 +24,9 @@ export default function ArrivalsRoute() {
       onAgencyPress={() => {
         // TODO: Transit agencies. Only the BART fixture is enabled.
       }}
-      onStationPress={() => {
-        // TODO: Station detail. These estimates are fixtures, not a live BART feed.
+      onStationPress={(stationId) => {
+        // Estimates are fixtures, not a live BART feed.
+        router.push({ pathname: "/station/[stationId]", params: { stationId } });
       }}
     />
   );

@@ -2,6 +2,7 @@ import { initialsFrom } from "@/data/mock/accounts";
 import { friends } from "@/data/mock/social";
 import {
   arrivalsForStation,
+  departuresForStation,
   findStation,
   nearbyStations,
   friendStatus,
@@ -45,6 +46,19 @@ describe("mock transit data", () => {
       "Antioch",
     ]);
     expect(arrivals.every((arrival) => findStation(arrival))).toBe(true);
+    expect(findStation({ agencyId: "bart", stationId: "MCAR" })?.address).toBe("555 40th Street");
+  });
+
+  test("groups MacArthur departures by direction without changing the Arrivals card", () => {
+    const groups = departuresForStation({ agencyId: "bart", stationId: "MCAR" });
+    expect(groups.map((group) => group.direction)).toEqual(["northbound", "southbound"]);
+    expect(groups[0]?.platform).toBe("Platform 1");
+    expect(groups[0]?.arrivals.map((arrival) => arrival.minutes)).toEqual([4, 9, 19]);
+    expect(groups[1]?.arrivals.map((arrival) => arrival.destination)).toEqual([
+      "Berryessa",
+      "SFO Airport",
+      "Millbrae",
+    ]);
   });
 
   test("describes a shared ride without coordinates", () => {

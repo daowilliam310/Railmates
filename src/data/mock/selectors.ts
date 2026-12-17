@@ -3,6 +3,7 @@ import { leaderboard } from "@/data/mock/social";
 import {
   type AgencyId,
   type Arrival,
+  type DepartureDirection,
   type Friend,
   type LeaderboardEntry,
   type Station,
@@ -33,10 +34,33 @@ export function nearbyStations(agencyId: AgencyId): Station[] {
   });
 }
 
+/** Next three estimates for an Arrivals card. Station detail uses the full list. */
 export function arrivalsForStation(station: StationRef): Arrival[] {
-  return arrivals.filter(
+  return arrivals
+    .filter((item) => item.agencyId === station.agencyId && item.stationId === station.stationId)
+    .slice(0, 3);
+}
+
+export type DepartureGroup = {
+  direction: DepartureDirection;
+  platform: string;
+  arrivals: Arrival[];
+};
+
+const directionOrder: DepartureDirection[] = ["northbound", "southbound"];
+
+export function departuresForStation(station: StationRef): DepartureGroup[] {
+  const rows = arrivals.filter(
     (item) => item.agencyId === station.agencyId && item.stationId === station.stationId,
   );
+  return directionOrder.flatMap((direction) => {
+    const inDirection = rows.filter((item) => item.direction === direction);
+    const platform = inDirection[0]?.platform;
+    if (!platform) {
+      return [];
+    }
+    return [{ direction, platform, arrivals: inDirection }];
+  });
 }
 
 export function friendStatus(friend: Friend): string {

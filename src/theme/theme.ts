@@ -37,6 +37,7 @@ export const spacing = {
   space11: 11,
   space12: 12,
   space13: 13,
+  space14: 14,
   space16: 16,
   space17: 17,
   space24: 24,
@@ -76,6 +77,10 @@ export const font = {
   display: textStyle("Fredoka_700Bold", 43, 54, -0.5),
   /** Page title, such as Arrivals. The wordmark stays on display. */
   screenTitle: textStyle("Fredoka_700Bold", 36, 45, -0.5),
+  /** Station detail name, such as MacArthur. */
+  stationTitle: textStyle("Fredoka_700Bold", 37, 46, -0.5),
+  /** Northbound and southbound headings. */
+  directionTitle: textStyle("Fredoka_600SemiBold", 17, 22, 0),
   heading: textStyle("Fredoka_700Bold", 29, 36, 0),
   subheading: textStyle("Fredoka_600SemiBold", 19, 24, 0),
   /** Section title, such as Nearby stations. */

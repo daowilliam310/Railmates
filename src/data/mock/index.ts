@@ -2,6 +2,7 @@ export { agencies } from "@/data/mock/agencies";
 export { initialsFrom, jamieLee } from "@/data/mock/accounts";
 export {
   arrivalsForStation,
+  departuresForStation,
   findStation,
   nearbyStations,
   friendStatus,
@@ -16,10 +17,12 @@ export type {
   Agency,
   AgencyId,
   Arrival,
+  DepartureDirection,
   Friend,
   FriendRide,
   LeaderboardEntry,
   MockAccount,
+  ServiceAlert,
   Station,
   StationRef,
   Train,

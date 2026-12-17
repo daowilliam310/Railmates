@@ -10,10 +10,12 @@ type ScreenHeaderProps = {
   title: string;
   onBack?: () => void;
   onFavorite?: () => void;
+  favorite?: boolean;
 };
 
-export function ScreenHeader({ title, onBack, onFavorite }: ScreenHeaderProps) {
-  const { theme } = useTheme();
+export function ScreenHeader({ title, onBack, onFavorite, favorite = false }: ScreenHeaderProps) {
+  const { theme, mode } = useTheme();
+  const titleColor = mode === "dark" ? theme.textMuted : theme.text;
 
   return (
     <View
@@ -29,11 +31,15 @@ export function ScreenHeader({ title, onBack, onFavorite }: ScreenHeaderProps) {
       <IconButton label="Back" background="card" onPress={onBack}>
         <BackIcon color={theme.accent} />
       </IconButton>
-      <Text style={[applyFont(theme.font.bodyBold, theme.text), { flex: 1, textAlign: "center" }]}>
+      <Text style={[applyFont(theme.font.bodyBold, titleColor), { flex: 1, textAlign: "center" }]}>
         {title}
       </Text>
-      <IconButton label="Favorite" background="card" onPress={onFavorite}>
-        <StarIcon color={theme.accent} />
+      <IconButton
+        label={favorite ? "Remove favorite" : "Favorite"}
+        background="card"
+        onPress={onFavorite}
+      >
+        <StarIcon color={theme.accent} filled={favorite} />
       </IconButton>
     </View>
   );

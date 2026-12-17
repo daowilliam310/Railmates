@@ -18,12 +18,23 @@ export type Agency = {
   enabled: boolean;
 };
 
+export type ServiceAlert = {
+  title: string;
+  message: string;
+};
+
 export type Station = StationRef & {
   name: string;
   latitude: number;
   longitude: number;
   distanceLabel: string;
+  /** Eyebrow such as "BART in Oakland". Falls back to the agency name. */
+  areaLabel?: string;
+  address?: string;
+  alert?: ServiceAlert;
 };
+
+export type DepartureDirection = "northbound" | "southbound";
 
 export type TransitLine = {
   agencyId: AgencyId;
@@ -36,6 +47,8 @@ export type Arrival = StationRef & {
   lineId: LineName;
   destination: string;
   minutes: number;
+  direction: DepartureDirection;
+  platform: string;
 };
 
 export type TrainStop = {
