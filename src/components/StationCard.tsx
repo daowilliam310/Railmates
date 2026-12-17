@@ -20,7 +20,8 @@ type StationCardProps = {
 };
 
 export function StationCard({ name, distance, arrivals, onPress }: StationCardProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  const distanceColor = mode === "dark" ? theme.textMuted : theme.text;
 
   return (
     <Pressable accessibilityRole="button" onPress={onPress}>
@@ -41,11 +42,11 @@ export function StationCard({ name, distance, arrivals, onPress }: StationCardPr
         >
           <View style={{ gap: spacing.space2, flexShrink: 1 }}>
             <Text style={applyFont(theme.font.emphasis, theme.text)}>{name}</Text>
-            <Text style={applyFont(theme.font.caption, theme.text)}>{distance}</Text>
+            <Text style={applyFont(theme.font.caption, distanceColor)}>{distance}</Text>
           </View>
           <ChevronIcon color={theme.textMuted} />
         </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.space5 }}>
+        <View style={{ flexDirection: "row", gap: spacing.space5 }}>
           {arrivals.map((arrival) => (
             <LineChip
               key={`${arrival.line}-${arrival.label}`}

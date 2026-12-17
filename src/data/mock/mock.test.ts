@@ -3,6 +3,7 @@ import { friends } from "@/data/mock/social";
 import {
   arrivalsForStation,
   findStation,
+  nearbyStations,
   friendStatus,
   leaderboardFor,
   stationKey,
@@ -24,6 +25,16 @@ describe("mock transit data", () => {
     expect(stationKey(bart)).not.toBe(stationKey(mbta));
     expect(findStation(bart)?.name).toBe("MacArthur");
     expect(findStation(mbta)?.name).toBe("Fixture station");
+  });
+
+  test("lists the Arrivals stations nearest first", () => {
+    expect(nearbyStations("bart").map((station) => station.name)).toEqual([
+      "MacArthur",
+      "19th St Oakland",
+      "12th St / Oakland City Center",
+      "West Oakland",
+    ]);
+    expect(nearbyStations("mbta")).toEqual([]);
   });
 
   test("joins MacArthur arrivals to the BART station", () => {

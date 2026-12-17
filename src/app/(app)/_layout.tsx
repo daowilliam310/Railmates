@@ -23,7 +23,7 @@ export default function AppLayout() {
         const routeName = state.routes[state.index]?.name ?? "arrivals";
         const active: TabId = isTabId(routeName) ? routeName : "arrivals";
         return (
-          <View style={{ backgroundColor: theme.bg, paddingBottom: insets.bottom }}>
+          <View style={{ backgroundColor: theme.card, paddingBottom: insets.bottom }}>
             <TabBar
               active={active}
               onChange={(tab) => {
@@ -36,6 +36,12 @@ export default function AppLayout() {
           </View>
         );
       }}
-    />
+    >
+      <Tabs.Screen name="arrivals" options={{ title: "Arrivals" }} />
+      <Tabs.Screen name="map" options={{ title: "Map" }} />
+      <Tabs.Screen name="friends" options={{ title: "Friends" }} />
+      <Tabs.Screen name="leaderboard" options={{ title: "Leaderboard" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+    </Tabs>
   );
 }

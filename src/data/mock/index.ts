@@ -3,6 +3,7 @@ export { initialsFrom, jamieLee } from "@/data/mock/accounts";
 export {
   arrivalsForStation,
   findStation,
+  nearbyStations,
   friendStatus,
   leaderboardFor,
   lineById,

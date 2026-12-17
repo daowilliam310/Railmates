@@ -1,6 +1,7 @@
 import { arrivals, stations, transitLines } from "@/data/mock/transit";
 import { leaderboard } from "@/data/mock/social";
 import {
+  type AgencyId,
   type Arrival,
   type Friend,
   type LeaderboardEntry,
@@ -8,6 +9,9 @@ import {
   type StationRef,
   type Train,
 } from "@/data/mock/types";
+
+/** Arrivals screen order. Live BART is not connected. */
+const bartNearbyIds = ["MCAR", "19TH", "12TH", "WOAK"] as const;
 
 export function stationKey(station: StationRef): string {
   return `${station.agencyId}:${station.stationId}`;
@@ -17,6 +21,16 @@ export function findStation(station: StationRef): Station | undefined {
   return stations.find(
     (item) => item.agencyId === station.agencyId && item.stationId === station.stationId,
   );
+}
+
+export function nearbyStations(agencyId: AgencyId): Station[] {
+  if (agencyId !== "bart") {
+    return [];
+  }
+  return bartNearbyIds.flatMap((stationId) => {
+    const station = findStation({ agencyId, stationId });
+    return station ? [station] : [];
+  });
 }
 
 export function arrivalsForStation(station: StationRef): Arrival[] {

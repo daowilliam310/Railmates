@@ -29,6 +29,7 @@ export const spacing = {
   space3: 3,
   space4: 4,
   space5: 5,
+  space6: 6,
   space7: 7,
   space8: 8,
   space9: 9,
@@ -73,14 +74,24 @@ function textStyle(
 /** Per-weight family names match expo-font / expo-google-fonts registrations. */
 export const font = {
   display: textStyle("Fredoka_700Bold", 43, 54, -0.5),
+  /** Page title, such as Arrivals. The wordmark stays on display. */
+  screenTitle: textStyle("Fredoka_700Bold", 36, 45, -0.5),
   heading: textStyle("Fredoka_700Bold", 29, 36, 0),
   subheading: textStyle("Fredoka_600SemiBold", 19, 24, 0),
+  /** Section title, such as Nearby stations. */
+  sectionTitle: textStyle("Fredoka_600SemiBold", 20, 25, 0),
   body: textStyle("DMSans_400Regular", 13, 17, 0),
   bodyMedium: textStyle("DMSans_500Medium", 13, 17, 0),
   bodyBold: textStyle("DMSans_700Bold", 13, 17, 0),
+  /** Search field text. */
+  field: textStyle("DMSans_400Regular", 14, 18, 0),
   button: textStyle("DMSans_700Bold", 14, 18, 0),
   label: textStyle("DMSans_700Bold", 12, 15, 0),
   caption: textStyle("DMSans_500Medium", 11, 14, 0),
+  /** Live status, such as Live now. */
+  captionBold: textStyle("DMSans_700Bold", 11, 14, 0),
+  /** Single-line notes, such as the arrivals refresh line. */
+  captionSemi: textStyle("DMSans_600SemiBold", 11, 14, 0),
   /** Line chips and tab labels. */
   chip: textStyle("DMSans_700Bold", 10, 13, 0),
   /** Station names. */

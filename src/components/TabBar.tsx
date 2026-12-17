@@ -27,7 +27,7 @@ type TabBarProps = {
 };
 
 export function TabBar({ active, onChange }: TabBarProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
 
   return (
     <Card
@@ -62,7 +62,14 @@ export function TabBar({ active, onChange }: TabBarProps) {
             >
               <TabIcon id={tab.id} color={selected ? primitives.ink : theme.textMuted} />
             </View>
-            <Text style={applyFont(theme.font.chip, theme.text)}>{tab.label}</Text>
+            <Text
+              style={applyFont(
+                theme.font.chip,
+                !selected && mode === "dark" ? theme.textMuted : theme.text,
+              )}
+            >
+              {tab.label}
+            </Text>
           </Pressable>
         );
       })}
