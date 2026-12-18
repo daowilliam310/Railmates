@@ -14,7 +14,8 @@ type FriendRowProps = {
 };
 
 export function FriendRow({ initials, name, status, onPress }: FriendRowProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
+  const statusColor = mode === "dark" ? theme.textMuted : theme.text;
 
   return (
     <Pressable accessibilityRole="button" onPress={onPress}>
@@ -44,7 +45,7 @@ export function FriendRow({ initials, name, status, onPress }: FriendRowProps) {
         </View>
         <View style={{ flex: 1, gap: spacing.space3 }}>
           <Text style={applyFont(theme.font.button, theme.text)}>{name}</Text>
-          <Text style={applyFont(theme.font.meta, theme.text)}>{status}</Text>
+          <Text style={applyFont(theme.font.meta, statusColor)}>{status}</Text>
         </View>
         <ChevronIcon color={theme.textMuted} />
       </Card>

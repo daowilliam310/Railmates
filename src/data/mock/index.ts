@@ -5,13 +5,15 @@ export {
   departuresForStation,
   findStation,
   nearbyStations,
+  friendDetail,
   friendStatus,
   leaderboardFor,
   lineById,
   stationKey,
   stationName,
+  trainSheet,
 } from "@/data/mock/selectors";
-export { friends, leaderboard } from "@/data/mock/social";
+export { friendRequests, friends, leaderboard } from "@/data/mock/social";
 export { arrivals, stations, trains, transitLines } from "@/data/mock/transit";
 export type {
   Agency,
@@ -19,6 +21,7 @@ export type {
   Arrival,
   DepartureDirection,
   Friend,
+  FriendRequest,
   FriendRide,
   LeaderboardEntry,
   MockAccount,

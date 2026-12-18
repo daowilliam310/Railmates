@@ -22,6 +22,10 @@ describe("theme", () => {
   test("map route width is 5 in both modes", () => {
     expect(light.map.routeWidth).toBe(5);
     expect(dark.map.routeWidth).toBe(5);
+    expect(Object.keys(light.map.routes).sort()).toEqual(Object.keys(dark.map.routes).sort());
+    expect(light.map.routes.red).toBe(light.lines.red);
+    expect(dark.map.routes.red).toBe("#FFA4B0");
+    expect(dark.map.land).toBe("#41454A");
   });
 
   test("component surfaces keep matching keys and mode-specific fills", () => {

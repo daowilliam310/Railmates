@@ -17,10 +17,18 @@ type BottomSheetProps = {
   riderStatus: string;
   stops: SheetStop[];
   onClose?: () => void;
+  onRiderPress?: () => void;
 };
 
-export function BottomSheet({ title, riderStatus, stops, onClose }: BottomSheetProps) {
-  const { theme } = useTheme();
+export function BottomSheet({
+  title,
+  riderStatus,
+  stops,
+  onClose,
+  onRiderPress,
+}: BottomSheetProps) {
+  const { theme, mode } = useTheme();
+  const riderColor = mode === "dark" ? theme.textMuted : theme.text;
 
   return (
     <Card
@@ -51,7 +59,13 @@ export function BottomSheet({ title, riderStatus, stops, onClose }: BottomSheetP
           <CloseIcon color={theme.text} />
         </IconButton>
       </View>
-      <Text style={applyFont(theme.font.bodyMedium, theme.text)}>{riderStatus}</Text>
+      <Text
+        accessibilityRole={onRiderPress ? "button" : undefined}
+        onPress={onRiderPress}
+        style={applyFont(theme.font.bodyMedium, riderColor)}
+      >
+        {riderStatus}
+      </Text>
       {stops.map((stop) => (
         <View
           key={stop.name}
@@ -62,7 +76,7 @@ export function BottomSheet({ title, riderStatus, stops, onClose }: BottomSheetP
             gap: spacing.space8,
           }}
         >
-          <Text style={applyFont(theme.font.bodyMedium, theme.text)}>{stop.name}</Text>
+          <Text style={applyFont(theme.font.bodySemi, theme.text)}>{stop.name}</Text>
           <Text style={applyFont(theme.font.bodyBold, theme.accentText)}>{stop.eta}</Text>
         </View>
       ))}

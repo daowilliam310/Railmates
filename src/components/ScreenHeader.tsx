@@ -11,9 +11,17 @@ type ScreenHeaderProps = {
   onBack?: () => void;
   onFavorite?: () => void;
   favorite?: boolean;
+  /** Station detail shows the star. Friend detail keeps an empty balance. */
+  showFavorite?: boolean;
 };
 
-export function ScreenHeader({ title, onBack, onFavorite, favorite = false }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  onBack,
+  onFavorite,
+  favorite = false,
+  showFavorite = true,
+}: ScreenHeaderProps) {
   const { theme, mode } = useTheme();
   const titleColor = mode === "dark" ? theme.textMuted : theme.text;
 
@@ -34,13 +42,17 @@ export function ScreenHeader({ title, onBack, onFavorite, favorite = false }: Sc
       <Text style={[applyFont(theme.font.bodyBold, titleColor), { flex: 1, textAlign: "center" }]}>
         {title}
       </Text>
-      <IconButton
-        label={favorite ? "Remove favorite" : "Favorite"}
-        background="card"
-        onPress={onFavorite}
-      >
-        <StarIcon color={theme.accent} filled={favorite} />
-      </IconButton>
+      {showFavorite ? (
+        <IconButton
+          label={favorite ? "Remove favorite" : "Favorite"}
+          background="card"
+          onPress={onFavorite}
+        >
+          <StarIcon color={theme.accent} filled={favorite} />
+        </IconButton>
+      ) : (
+        <View style={{ width: 44, height: 44 }} />
+      )}
     </View>
   );
 }

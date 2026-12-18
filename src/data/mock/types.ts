@@ -79,6 +79,16 @@ export type Friend = {
   initials: string;
   sharing: boolean;
   ride: FriendRide | null;
+  /** Station they are waiting at, when they are not on a train. */
+  atStationId?: string;
+  /** Station names already shared. No route or coordinates. */
+  recentStationIds: string[];
+};
+
+export type FriendRequest = {
+  requestId: string;
+  name: string;
+  message: string;
 };
 
 export type LeaderboardEntry = {

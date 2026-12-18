@@ -79,6 +79,8 @@ export const font = {
   screenTitle: textStyle("Fredoka_700Bold", 36, 45, -0.5),
   /** Station detail name, such as MacArthur. */
   stationTitle: textStyle("Fredoka_700Bold", 37, 46, -0.5),
+  /** Friend detail name. */
+  friendName: textStyle("Fredoka_700Bold", 34, 43, 0),
   /** Northbound and southbound headings. */
   directionTitle: textStyle("Fredoka_600SemiBold", 17, 22, 0),
   heading: textStyle("Fredoka_700Bold", 29, 36, 0),
@@ -87,6 +89,8 @@ export const font = {
   sectionTitle: textStyle("Fredoka_600SemiBold", 20, 25, 0),
   body: textStyle("DMSans_400Regular", 13, 17, 0),
   bodyMedium: textStyle("DMSans_500Medium", 13, 17, 0),
+  /** Stop names on a train sheet. */
+  bodySemi: textStyle("DMSans_600SemiBold", 13, 17, 0),
   bodyBold: textStyle("DMSans_700Bold", 13, 17, 0),
   /** Search field text. */
   field: textStyle("DMSans_400Regular", 14, 18, 0),
@@ -99,8 +103,12 @@ export const font = {
   captionSemi: textStyle("DMSans_600SemiBold", 11, 14, 0),
   /** Line chips and tab labels. */
   chip: textStyle("DMSans_700Bold", 10, 13, 0),
+  /** City and station names drawn on the map. */
+  mapLabel: textStyle("DMSans_700Bold", 9, 12, 0),
   /** Station names. */
   emphasis: textStyle("DMSans_700Bold", 16, 20, 0),
+  /** Train destination on a friend detail, such as Toward Richmond. */
+  rideTitle: textStyle("DMSans_700Bold", 22, 28, 0),
   /** Arrival minutes. */
   eta: textStyle("DMSans_700Bold", 15, 19, 0),
   /** Secondary row copy, such as a friend's ride status. */
@@ -138,12 +146,22 @@ export type SemanticColors = {
   edge: string;
 };
 
+export type MapRouteColors = {
+  red: string;
+  orange: string;
+  yellow: string;
+  green: string;
+  blue: string;
+};
+
 export type MapTokens = {
   land: string;
   water: string;
   park: string;
   street: string;
   routeWidth: number;
+  /** Route strokes. Dark uses lighter colors so the lines stay visible on dark land. */
+  routes: MapRouteColors;
 };
 
 const shared = {
@@ -216,6 +234,13 @@ const lightMap = {
   park: "#D9E9CA",
   street: "#FFF9ED",
   routeWidth: 5,
+  routes: {
+    red: lines.red,
+    orange: lines.orange,
+    yellow: lines.yellow,
+    green: lines.green,
+    blue: lines.blue,
+  },
 } as const satisfies MapTokens;
 
 const darkMap = {
@@ -224,6 +249,13 @@ const darkMap = {
   park: "#495747",
   street: "#586473",
   routeWidth: 5,
+  routes: {
+    red: "#FFA4B0",
+    orange: "#FFAA80",
+    yellow: "#FFE081",
+    green: "#9FE3AF",
+    blue: "#A5D3FF",
+  },
 } as const satisfies MapTokens;
 
 export const light = {

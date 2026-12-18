@@ -4,11 +4,14 @@ import {
   arrivalsForStation,
   departuresForStation,
   findStation,
+  friendDetail,
+  trainSheet,
   nearbyStations,
   friendStatus,
   leaderboardFor,
   stationKey,
 } from "@/data/mock/selectors";
+import { mapStations } from "@/data/mock/map";
 import { arrivals, stations, trains, transitLines } from "@/data/mock/transit";
 import { agencies } from "@/data/mock/agencies";
 import { type StationRef } from "@/data/mock/types";
@@ -26,6 +29,46 @@ describe("mock transit data", () => {
     expect(stationKey(bart)).not.toBe(stationKey(mbta));
     expect(findStation(bart)?.name).toBe("MacArthur");
     expect(findStation(mbta)?.name).toBe("Fixture station");
+  });
+
+  test("places the map stations on the BART fixture", () => {
+    const names = mapStations.map(
+      (marker) => findStation({ agencyId: "bart", stationId: marker.stationId })?.name,
+    );
+    expect(names).toEqual([
+      "Richmond",
+      "Downtown Berkeley",
+      "MacArthur",
+      "19th St Oakland",
+      "West Oakland",
+      "Embarcadero",
+      "Daly City",
+    ]);
+    expect(trains.map((train) => train.trainId)).toEqual([
+      "bart-red-richmond",
+      "bart-blue-dublin",
+      "bart-yellow-antioch",
+    ]);
+  });
+
+  test("describes the selected train without coordinates", () => {
+    expect(trainSheet("bart-red-richmond")).toEqual({
+      trainId: "bart-red-richmond",
+      title: "Red Line to Richmond",
+      riderStatus: "Jamie Lee is riding this train",
+      hasRider: true,
+      stops: [
+        { name: "MacArthur", eta: "2 min" },
+        { name: "Ashby", eta: "6 min" },
+        { name: "Downtown Berkeley", eta: "9 min" },
+      ],
+    });
+    expect(trainSheet("bart-blue-dublin")?.riderStatus).toBe("No friends on this train");
+    expect(trainSheet("bart-yellow-antioch")?.stops.map((stop) => stop.name)).toEqual([
+      "16th St Mission",
+      "Civic Center",
+      "Powell St",
+    ]);
   });
 
   test("lists the Arrivals stations nearest first", () => {
@@ -63,15 +106,28 @@ describe("mock transit data", () => {
 
   test("describes a shared ride without coordinates", () => {
     const jamie = friends.find((friend) => friend.userId === "user-jamie");
-    const sam = friends.find((friend) => friend.userId === "user-sam");
+    const maya = friends.find((friend) => friend.userId === "user-maya");
+    const jordan = friends.find((friend) => friend.userId === "user-jordan");
     expect(jamie).toBeDefined();
-    expect(sam).toBeDefined();
-    if (!jamie || !sam) {
+    expect(maya).toBeDefined();
+    expect(jordan).toBeDefined();
+    if (!jamie || !maya || !jordan) {
       return;
     }
     expect(friendStatus(jamie)).toBe("Red Line · next stop MacArthur");
+    expect(friendStatus(maya)).toBe("At Embarcadero");
+    expect(friendStatus(jordan)).toBe("Not riding");
     expect(Object.keys(jamie)).not.toContain("latitude");
-    expect(friendStatus(sam)).toBe("Not sharing");
+    expect(friendDetail("user-jamie")).toMatchObject({
+      headline: "Riding now · Red Line",
+      train: {
+        trainId: "bart-red-richmond",
+        destination: "Toward Richmond",
+        stopName: "MacArthur",
+        eta: "2 min",
+      },
+      recentStations: ["MacArthur", "19th St Oakland", "Embarcadero"],
+    });
   });
 
   test("ranks the BART leaderboard by unique stations", () => {
