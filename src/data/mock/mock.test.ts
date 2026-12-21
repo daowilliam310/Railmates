@@ -8,7 +8,7 @@ import {
   trainSheet,
   nearbyStations,
   friendStatus,
-  leaderboardFor,
+  leaderboardView,
   stationKey,
 } from "@/data/mock/selectors";
 import { mapStations } from "@/data/mock/map";
@@ -130,8 +130,17 @@ describe("mock transit data", () => {
     });
   });
 
-  test("ranks the BART leaderboard by unique stations", () => {
-    expect(leaderboardFor("bart").map((entry) => entry.uniqueStations)).toEqual([31, 18]);
+  test("ranks friends for the selected metric and period", () => {
+    expect(leaderboardView("stations", "weekly").rows.map((row) => row.value)).toEqual([
+      "31 stations",
+      "27 stations",
+      "23 stations",
+      "18 stations",
+    ]);
+    expect(leaderboardView("distance", "allTime").rows[0]?.value).toBe("1,540 mi");
+    expect(leaderboardView("rideTime", "weekly").description).toBe(
+      "Friends ranked by time spent aboard BART trains.",
+    );
   });
 });
 

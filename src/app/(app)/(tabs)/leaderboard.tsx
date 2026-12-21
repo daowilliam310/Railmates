@@ -1,8 +1,18 @@
-import { leaderboardFor } from "@/data/mock/selectors";
-import { RouteShell } from "@/screens/RouteShell";
+import { useRouter } from "expo-router";
+
+import { agencies } from "@/data/mock/agencies";
+import { leaderboardView } from "@/data/mock/selectors";
+import { LeaderboardScreen } from "@/screens/LeaderboardScreen";
 
 export default function LeaderboardRoute() {
-  const [leader] = leaderboardFor("bart");
-  const detail = leader ? `${leader.name} · ${leader.uniqueStations} stops` : "No riders";
-  return <RouteShell title="Leaderboard" detail={detail} />;
+  const router = useRouter();
+  const agencyName = agencies.find((agency) => agency.agencyId === "bart")?.name ?? "BART";
+
+  return (
+    <LeaderboardScreen
+      agencyName={agencyName}
+      viewFor={leaderboardView}
+      onAgencyPress={() => router.push("/transit-agencies")}
+    />
+  );
 }

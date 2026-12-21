@@ -35,7 +35,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
           width: 20,
           height: 20,
           borderRadius: radius.pill,
-          backgroundColor: value ? primitives.ink : theme.textMuted,
+          backgroundColor: value ? primitives.ink : theme.toggleKnob,
         }}
       />
     </Pressable>

@@ -77,6 +77,9 @@ export const font = {
   display: textStyle("Fredoka_700Bold", 43, 54, -0.5),
   /** Page title, such as Arrivals. The wordmark stays on display. */
   screenTitle: textStyle("Fredoka_700Bold", 36, 45, -0.5),
+  networkTitle: textStyle("Fredoka_700Bold", 34, 43, -0.5),
+  /** Ride sharing title. */
+  settingsTitle: textStyle("Fredoka_700Bold", 35, 44, 0),
   /** Station detail name, such as MacArthur. */
   stationTitle: textStyle("Fredoka_700Bold", 37, 46, -0.5),
   /** Friend detail name. */
@@ -84,11 +87,16 @@ export const font = {
   /** Northbound and southbound headings. */
   directionTitle: textStyle("Fredoka_600SemiBold", 17, 22, 0),
   heading: textStyle("Fredoka_700Bold", 29, 36, 0),
+  /** Station-collection total, such as 23 of 50 stations. */
+  progressValue: textStyle("Fredoka_700Bold", 27, 34, 0),
+  /** Profile stat, such as 23 stations. */
+  statValue: textStyle("Fredoka_600SemiBold", 25, 31, 0),
   subheading: textStyle("Fredoka_600SemiBold", 19, 24, 0),
   /** Section title, such as Nearby stations. */
   sectionTitle: textStyle("Fredoka_600SemiBold", 20, 25, 0),
   body: textStyle("DMSans_400Regular", 13, 17, 0),
   bodyMedium: textStyle("DMSans_500Medium", 13, 17, 0),
+  bodyMediumLarge: textStyle("DMSans_500Medium", 14, 18, 0),
   /** Stop names on a train sheet. */
   bodySemi: textStyle("DMSans_600SemiBold", 13, 17, 0),
   bodyBold: textStyle("DMSans_700Bold", 13, 17, 0),
@@ -109,6 +117,9 @@ export const font = {
   emphasis: textStyle("DMSans_700Bold", 16, 20, 0),
   /** Train destination on a friend detail, such as Toward Richmond. */
   rideTitle: textStyle("DMSans_700Bold", 22, 28, 0),
+  networkName: textStyle("DMSans_700Bold", 21, 27, 0),
+  /** Audience heading, such as Who can see my ride. */
+  audienceTitle: textStyle("DMSans_700Bold", 19, 24, 0),
   /** Arrival minutes. */
   eta: textStyle("DMSans_700Bold", 15, 19, 0),
   /** Secondary row copy, such as a friend's ride status. */
@@ -144,6 +155,10 @@ export type SemanticColors = {
   warn: string;
   accentText: string;
   edge: string;
+  /** Off-position toggle knob. */
+  toggleKnob: string;
+  /** Track behind the station-collection bar. */
+  progressTrack: string;
 };
 
 export type MapRouteColors = {
@@ -191,6 +206,8 @@ const lightColors = {
   warn: "#FFD9C5",
   accentText: primitives.ink,
   edge: "#C6B9A5",
+  toggleKnob: "#405060",
+  progressTrack: "#FFEEE2",
 } as const satisfies SemanticColors;
 
 const darkColors = {
@@ -210,6 +227,8 @@ const darkColors = {
   warn: "#674134",
   accentText: "#B8F4E4",
   edge: "#667587",
+  toggleKnob: "#FFE7D5",
+  progressTrack: "#FFE7D5",
 } as const satisfies SemanticColors;
 
 const lightLineSurface = {

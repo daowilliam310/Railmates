@@ -1,11 +1,13 @@
 import { arrivals, stations, trains, transitLines } from "@/data/mock/transit";
-import { friends, leaderboard } from "@/data/mock/social";
+import { friends, leaderboardViews } from "@/data/mock/social";
 import {
   type AgencyId,
   type Arrival,
   type DepartureDirection,
   type Friend,
-  type LeaderboardEntry,
+  type LeaderboardMetric,
+  type LeaderboardPeriod,
+  type LeaderboardView,
   type Station,
   type StationRef,
   type Train,
@@ -137,11 +139,12 @@ export function friendDetail(userId: string): FriendDetail | undefined {
   };
 }
 
-export function leaderboardFor(agencyId: LeaderboardEntry["agencyId"]): LeaderboardEntry[] {
-  return leaderboard
-    .filter((entry) => entry.agencyId === agencyId)
-    .slice()
-    .sort((a, b) => b.uniqueStations - a.uniqueStations);
+/** Rankings for one metric and period. These fixtures are not a live tally. */
+export function leaderboardView(
+  metric: LeaderboardMetric,
+  period: LeaderboardPeriod,
+): LeaderboardView {
+  return leaderboardViews[metric][period];
 }
 
 export function stationName(agencyId: Train["agencyId"], stationId: string): string | undefined {

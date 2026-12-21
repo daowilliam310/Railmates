@@ -10,10 +10,19 @@ type LeaderboardRowProps = {
   initials: string;
   name: string;
   value: string;
+  /** The signed-in rider's row. */
+  highlighted?: boolean;
 };
 
-export function LeaderboardRow({ rank, initials, name, value }: LeaderboardRowProps) {
-  const { theme } = useTheme();
+export function LeaderboardRow({
+  rank,
+  initials,
+  name,
+  value,
+  highlighted = false,
+}: LeaderboardRowProps) {
+  const { theme, mode } = useTheme();
+  const rankColor = mode === "dark" ? theme.textMuted : theme.text;
 
   return (
     <Card
@@ -24,9 +33,10 @@ export function LeaderboardRow({ rank, initials, name, value }: LeaderboardRowPr
         gap: spacing.space10,
         paddingHorizontal: spacing.space12,
         paddingVertical: spacing.space8,
+        backgroundColor: highlighted ? theme.tint : theme.card,
       }}
     >
-      <Text style={applyFont(theme.font.label, theme.text)}>{rank}</Text>
+      <Text style={applyFont(theme.font.label, rankColor)}>{rank}</Text>
       <View
         style={{
           width: 36,

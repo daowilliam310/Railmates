@@ -2,10 +2,10 @@ import { type LineName } from "@/theme/theme";
 
 /**
  * Fixture types. Station ids are only unique together with agencyId.
- * Live BART, MBTA, and MTA services are not connected.
+ * Live transit services are not connected.
  */
 
-export type AgencyId = "bart" | "mbta" | "nyct";
+export type AgencyId = "bart" | "mbta" | "nyct" | "seattle" | "tokyo";
 
 export type StationRef = {
   agencyId: AgencyId;
@@ -15,7 +15,9 @@ export type StationRef = {
 export type Agency = {
   agencyId: AgencyId;
   name: string;
+  region: string;
   enabled: boolean;
+  stationCount?: number;
 };
 
 export type ServiceAlert = {
@@ -91,12 +93,30 @@ export type FriendRequest = {
   message: string;
 };
 
-export type LeaderboardEntry = {
-  agencyId: AgencyId;
+export type LeaderboardMetric = "stations" | "distance" | "rideTime";
+export type LeaderboardPeriod = "weekly" | "allTime";
+
+export type LeaderboardRow = {
   userId: string;
   name: string;
   initials: string;
-  uniqueStations: number;
+  value: string;
+  you?: boolean;
+};
+
+export type LeaderboardProgress = {
+  eyebrow: string;
+  value: string;
+  caption: string;
+  /** Station collection only. Miles and ride time have no bar. */
+  completed?: number;
+  total?: number;
+};
+
+export type LeaderboardView = {
+  description: string;
+  progress: LeaderboardProgress;
+  rows: LeaderboardRow[];
 };
 
 export type MockAccount = {

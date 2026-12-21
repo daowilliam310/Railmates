@@ -54,9 +54,7 @@ export default function MapRoute() {
           ? { title: selected.title, riderStatus: selected.riderStatus, stops: selected.stops }
           : null
       }
-      onAgencyPress={() => {
-        // TODO: Transit agencies. Only the BART fixture is enabled.
-      }}
+      onAgencyPress={() => router.push("/transit-agencies")}
       onTrainPress={(trainId) => {
         setClosedFocus(focus ?? null);
         setPickedTrainId(trainId);

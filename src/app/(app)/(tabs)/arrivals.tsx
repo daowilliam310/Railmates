@@ -21,9 +21,7 @@ export default function ArrivalsRoute() {
     <ArrivalsScreen
       agencyName={agencyName}
       stations={stations}
-      onAgencyPress={() => {
-        // TODO: Transit agencies. Only the BART fixture is enabled.
-      }}
+      onAgencyPress={() => router.push("/transit-agencies")}
       onStationPress={(stationId) => {
         // Estimates are fixtures, not a live BART feed.
         router.push({ pathname: "/station/[stationId]", params: { stationId } });

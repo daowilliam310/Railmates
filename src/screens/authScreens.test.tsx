@@ -67,7 +67,17 @@ describe("auth screens", () => {
     const onSignOut = jest.fn();
     const { getByText } = await render(
       <ThemeProvider>
-        <ProfileScreen name="Jamie Lee" onSignOut={onSignOut} />
+        <ProfileScreen
+          name="Jamie Lee"
+          initials="JL"
+          handle="@jamie · BART rider"
+          stats={[{ value: "23", label: "Stations" }]}
+          badges={[]}
+          agencyDetail="BART · San Francisco Bay Area"
+          onRideSharing={() => undefined}
+          onAgencyPress={() => undefined}
+          onSignOut={onSignOut}
+        />
       </ThemeProvider>,
     );
 

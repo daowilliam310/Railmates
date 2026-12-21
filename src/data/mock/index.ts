@@ -7,13 +7,13 @@ export {
   nearbyStations,
   friendDetail,
   friendStatus,
-  leaderboardFor,
+  leaderboardView,
   lineById,
   stationKey,
   stationName,
   trainSheet,
 } from "@/data/mock/selectors";
-export { friendRequests, friends, leaderboard } from "@/data/mock/social";
+export { friendRequests, friends, leaderboardViews, rideAudience } from "@/data/mock/social";
 export { arrivals, stations, trains, transitLines } from "@/data/mock/transit";
 export type {
   Agency,
@@ -23,7 +23,11 @@ export type {
   Friend,
   FriendRequest,
   FriendRide,
-  LeaderboardEntry,
+  LeaderboardMetric,
+  LeaderboardPeriod,
+  LeaderboardProgress,
+  LeaderboardRow,
+  LeaderboardView,
   MockAccount,
   ServiceAlert,
   Station,
