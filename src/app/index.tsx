@@ -9,7 +9,7 @@ export default function IndexRoute() {
     return null;
   }
   if (status === "signed-in") {
-    return <Redirect href="/(app)/arrivals" />;
+    return <Redirect href="/arrivals" />;
   }
   return <Redirect href="/(auth)/sign-in" />;
 }

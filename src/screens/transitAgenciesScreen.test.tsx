@@ -56,9 +56,9 @@ describe("Transit agencies screen", () => {
 
     await waitFor(() => {
       const current = getByText("Your current network");
-      expect(StyleSheet.flatten<TextStyle>(current.props.style).color).toBe(dark.accentText);
+      expect(StyleSheet.flatten<TextStyle>(current.props.style)?.color).toBe(dark.accentText);
       for (const label of getAllByText("Not yet available")) {
-        expect(StyleSheet.flatten<TextStyle>(label.props.style).color).toBe(dark.textMuted);
+        expect(StyleSheet.flatten<TextStyle>(label.props.style)?.color).toBe(dark.textMuted);
       }
     });
   });

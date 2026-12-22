@@ -9,7 +9,7 @@ export default function AuthLayout() {
     return null;
   }
   if (status === "signed-in") {
-    return <Redirect href="/(app)/arrivals" />;
+    return <Redirect href="/arrivals" />;
   }
   return <Stack screenOptions={{ headerShown: false }} />;
 }

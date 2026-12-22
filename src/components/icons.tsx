@@ -1,7 +1,7 @@
 import Svg, { Path } from "react-native-svg";
 
 /**
- * Paths are the downloaded Figma icon assets in assets/icons.
+ * Paths come from the Figma icon assets.
  * Stroke color is applied at render time so light and dark can share one path.
  */
 
@@ -149,6 +149,20 @@ export function ClockIcon({ color }: IconProps) {
         d="M9 5.25V9L11.25 10.5M9 2.25C8.11358 2.25 7.23583 2.42459 6.41689 2.76381C5.59794 3.10303 4.85382 3.60023 4.22703 4.22703C3.60023 4.85382 3.10303 5.59794 2.76381 6.41689C2.42459 7.23583 2.25 8.11358 2.25 9C2.25 9.88642 2.42459 10.7642 2.76381 11.5831C3.10303 12.4021 3.60023 13.1462 4.22703 13.773C4.85382 14.3998 5.59794 14.897 6.41689 15.2362C7.23583 15.5754 8.11358 15.75 9 15.75C10.7902 15.75 12.5071 15.0388 13.773 13.773C15.0388 12.5071 15.75 10.7902 15.75 9C15.75 7.20979 15.0388 5.4929 13.773 4.22703C12.5071 2.96116 10.7902 2.25 9 2.25Z"
         stroke={color}
         strokeWidth={1.701}
+        {...stroke}
+      />
+    </Svg>
+  );
+}
+
+export function WifiIcon({ color }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 21 21" fill="none">
+      <Path
+        d="M0 3.07125C2.48307 1.08321 5.56912 0 8.75 0C11.93088 0 15.01693 1.08321 17.5 3.07125M2.625 6.57125C4.34923 5.14884 6.51477 4.37087 8.75 4.37087C10.98523 4.37087 13.15077 5.14884 14.875 6.57125M5.25 10.07125C6.21254 9.21033 7.45862 8.73437 8.75 8.73437C10.04138 8.73437 11.28746 9.21033 12.25 10.07125M8.75 13.57125H8.75875"
+        transform="translate(1.75 3.92875)"
+        stroke={color}
+        strokeWidth={1.9845}
         {...stroke}
       />
     </Svg>

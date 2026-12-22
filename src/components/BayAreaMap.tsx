@@ -44,7 +44,7 @@ const routes = [
 ] as const;
 
 /** Illustrated Bay Area basemap. Not a live tile service. */
-export function BayAreaMap() {
+export function BayAreaMap({ dimmed = false }: { dimmed?: boolean }) {
   const { theme } = useTheme();
 
   return (
@@ -56,20 +56,22 @@ export function BayAreaMap() {
       style={StyleSheet.absoluteFill}
     >
       <Rect width={mapFrame.width} height={mapFrame.height} fill={theme.map.water} />
-      <Path d={landPath} fill={theme.map.land} />
-      <Path d={parkPath} fill={theme.map.park} />
-      {routes.map((route) => (
-        <G key={route.line} transform={`translate(${route.x} ${route.y})`}>
-          <Path
-            d={route.d}
-            fill="none"
-            stroke={theme.map.routes[route.line]}
-            strokeWidth={theme.map.routeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </G>
-      ))}
+      <G opacity={dimmed ? 0.36 : 1}>
+        <Path d={landPath} fill={theme.map.land} />
+        <Path d={parkPath} fill={theme.map.park} />
+        {routes.map((route) => (
+          <G key={route.line} transform={`translate(${route.x} ${route.y})`}>
+            <Path
+              d={route.d}
+              fill="none"
+              stroke={theme.map.routes[route.line]}
+              strokeWidth={theme.map.routeWidth}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </G>
+        ))}
+      </G>
     </Svg>
   );
 }

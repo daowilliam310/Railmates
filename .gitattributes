@@ -1,0 +1,5 @@
+# Keep the line endings Prettier expects when checking out linted source files.
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf

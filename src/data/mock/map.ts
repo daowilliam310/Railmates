@@ -25,8 +25,14 @@ export const mapStations = [
   { stationId: "DALY", x: 54, y: 457, labelX: 71, labelY: 463 },
 ] as const;
 
+/** Top-left of the mock last-known position badge near MacArthur. */
+export const mapLastKnownPosition = { x: 149, y: 212 } as const;
+
+/** The prototype advances once from the Map frame to its trains-in-motion frame. */
+export const mapTrainMotion = { delay: 2200, duration: 650 } as const;
+
 export const mapTrains = [
-  { trainId: "bart-red-richmond", x: 207, y: 271 },
-  { trainId: "bart-blue-dublin", x: 325, y: 353 },
-  { trainId: "bart-yellow-antioch", x: 68, y: 403 },
+  { trainId: "bart-red-richmond", x: 207, y: 271, motionTarget: { x: 212, y: 261 } },
+  { trainId: "bart-blue-dublin", x: 325, y: 353, motionTarget: { x: 312, y: 344 } },
+  { trainId: "bart-yellow-antioch", x: 68, y: 403, motionTarget: { x: 76, y: 393 } },
 ] as const;

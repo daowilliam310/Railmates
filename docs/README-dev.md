@@ -23,6 +23,15 @@ npm start
 
 That runs `expo start --dev-client`.
 
+## Web preview
+
+Start the web preview with `npx expo start --web --port 8081`. Sign in with the mock account, then
+open `/arrivals?preview=offline` or `/map?preview=offline`. **Try again** shows the loading skeleton
+for about a second before returning to the normal mock feed. To start at the skeleton, use
+`?preview=loading` on either route. Use `?preview=underground` on Arrivals or Map to see cached
+arrival estimates and the mock last-known position near MacArthur. Remove the query parameter to
+return to the normal feed. The Underground preview does not use device location or signal data.
+
 ## Checks
 
 ```bash

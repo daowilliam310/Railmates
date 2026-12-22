@@ -153,6 +153,7 @@ export type SemanticColors = {
   tint: string;
   soft: string;
   warn: string;
+  warnText: string;
   accentText: string;
   edge: string;
   /** Off-position toggle knob. */
@@ -204,6 +205,7 @@ const lightColors = {
   tint: primitives.fixedTint,
   soft: "#F0E5D6",
   warn: "#FFD9C5",
+  warnText: primitives.ink,
   accentText: primitives.ink,
   edge: "#C6B9A5",
   toggleKnob: "#405060",
@@ -225,6 +227,7 @@ const darkColors = {
   tint: "#254E4C",
   soft: "#415165",
   warn: "#674134",
+  warnText: "#FFF0E4",
   accentText: "#B8F4E4",
   edge: "#667587",
   toggleKnob: "#FFE7D5",

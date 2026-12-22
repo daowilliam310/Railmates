@@ -93,4 +93,71 @@ describe("Arrivals screen", () => {
       expect.objectContaining({ color: dark.accentText }),
     );
   });
+
+  test("shows a loading skeleton instead of fixture estimates", async () => {
+    const { getByRole, getByText, queryByText } = await render(
+      <ThemeProvider>
+        <ArrivalsScreen
+          agencyName="BART"
+          stations={stations}
+          feed={{ status: "loading" }}
+          onAgencyPress={() => undefined}
+          onStationPress={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByRole("progressbar", { name: "Loading arrivals" })).toBeTruthy();
+    expect(getByText("Getting arrivals…")).toBeTruthy();
+    expect(queryByText("MacArthur")).toBeNull();
+    expect(queryByText("Live estimates refresh every 30 seconds.")).toBeNull();
+  });
+
+  test("offers a retry instead of presenting offline estimates as live", async () => {
+    const onRetry = jest.fn();
+    const { getByRole, getByText, queryByText } = await render(
+      <ThemeProvider>
+        <ArrivalsScreen
+          agencyName="BART"
+          stations={stations}
+          feed={{ status: "offline", onRetry }}
+          onAgencyPress={() => undefined}
+          onStationPress={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText("You’re offline")).toBeTruthy();
+    expect(queryByText("Live now")).toBeNull();
+    expect(queryByText("Richmond · 4 min")).toBeNull();
+    await fireEvent.press(getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps station search and navigation available with clearly labeled cached times", async () => {
+    const onStationPress = jest.fn();
+    const { getByLabelText, getByText, queryByText } = await render(
+      <ThemeProvider>
+        <ArrivalsScreen
+          agencyName="BART"
+          stations={stations}
+          feed={{ status: "underground", stationName: "MacArthur", updatedMinutesAgo: 2 }}
+          onAgencyPress={() => undefined}
+          onStationPress={onStationPress}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText("No signal underground")).toBeTruthy();
+    expect(getByText("Last updated")).toBeTruthy();
+    expect(getByText("Richmond · 4 min")).toBeTruthy();
+    expect(getByText("Cached arrivals · updated 2 min ago")).toBeTruthy();
+    expect(queryByText("Live now")).toBeNull();
+    expect(queryByText("Live estimates refresh every 30 seconds.")).toBeNull();
+
+    await fireEvent.changeText(getByLabelText("Search BART stations"), "19th");
+    expect(queryByText("Richmond · 4 min")).toBeNull();
+    await fireEvent.press(getByText("19th St Oakland"));
+    expect(onStationPress).toHaveBeenCalledWith("19TH");
+  });
 });

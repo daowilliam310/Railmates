@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AgencyTrainIcon, LiveIndicator, ThreeStopsMotif } from "@/components/ArrivalsArt";
@@ -9,7 +9,13 @@ import { HardShadow } from "@/components/HardShadow";
 import { LocateIcon, TrainIcon } from "@/components/icons";
 import { IconButton } from "@/components/IconButton";
 import { StationDot } from "@/components/StationDot";
-import { mapFrame } from "@/data/mock/map";
+import {
+  TransitLoadingSkeletons,
+  TransitOfflineCard,
+  TransitUndergroundCard,
+} from "@/components/TransitState";
+import { mapFrame, mapLastKnownPosition } from "@/data/mock/map";
+import { type TransitFeedState } from "@/features/transit/useTransitPreview";
 import {
   borderWidth,
   borderWidthEmphasis,
@@ -36,6 +42,7 @@ export type MapTrainMarker = {
   initials: string | null;
   x: number;
   y: number;
+  motionTarget?: { x: number; y: number };
 };
 
 export type MapPlace = {
@@ -55,6 +62,8 @@ type MapScreenProps = {
   places: MapPlace[];
   stations: MapStationMarker[];
   trains: MapTrainMarker[];
+  feed?: TransitFeedState;
+  trainProgress?: Animated.Value;
   sheet: MapTrainSheet | null;
   onAgencyPress: () => void;
   onTrainPress: (trainId: string) => void;
@@ -71,11 +80,27 @@ function at(x: number, y: number) {
   };
 }
 
+const AnimatedTrainButton = Animated.createAnimatedComponent(Pressable);
+
+function trainPosition(train: MapTrainMarker, progress?: Animated.Value) {
+  const start = at(train.x, train.y);
+  if (!progress || !train.motionTarget) return start;
+
+  const end = at(train.motionTarget.x, train.motionTarget.y);
+  return {
+    ...start,
+    left: progress.interpolate({ inputRange: [0, 1], outputRange: [start.left, end.left] }),
+    top: progress.interpolate({ inputRange: [0, 1], outputRange: [start.top, end.top] }),
+  };
+}
+
 export function MapScreen({
   agencyName,
   places,
   stations,
   trains,
+  feed = { status: "live" },
+  trainProgress,
   sheet,
   onAgencyPress,
   onTrainPress,
@@ -85,6 +110,8 @@ export function MapScreen({
 }: MapScreenProps) {
   const { theme, mode } = useTheme();
   const quiet = mode === "dark" ? theme.textMuted : theme.text;
+  const live = feed.status === "live";
+  const underground = feed.status === "underground";
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -142,7 +169,7 @@ export function MapScreen({
       </View>
 
       <View style={{ flex: 1, backgroundColor: theme.map.water }}>
-        <BayAreaMap />
+        <BayAreaMap dimmed={!live && !underground} />
         <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           {places.map((place) => (
             <Text
@@ -175,15 +202,15 @@ export function MapScreen({
               </View>
             </View>
           ))}
-          {trains.map((train) => (
-            <Pressable
+          {(live ? trains : []).map((train) => (
+            <AnimatedTrainButton
               key={train.trainId}
               accessibilityRole="button"
               accessibilityLabel={
                 train.initials ? `${train.label}, ${train.initials}` : train.label
               }
               onPress={() => onTrainPress(train.trainId)}
-              style={at(train.x, train.y)}
+              style={trainPosition(train, trainProgress)}
             >
               <HardShadow color={theme.border}>
                 <View
@@ -222,58 +249,129 @@ export function MapScreen({
                   ) : null}
                 </View>
               </HardShadow>
-            </Pressable>
+            </AnimatedTrainButton>
           ))}
-          <View pointerEvents="none" style={at(16, 12)}>
-            <HardShadow color={theme.border} borderRadius={radius.pill}>
-              <View
-                style={{
-                  height: 35,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: spacing.space6,
-                  paddingHorizontal: spacing.space10,
-                  backgroundColor: theme.card,
-                  borderColor: theme.border,
-                  borderWidth,
-                  borderRadius: radius.pill,
-                }}
-              >
-                <LiveIndicator />
-                <Text style={applyFont(theme.font.captionBold, theme.text)}>Live trains</Text>
+          {live && (
+            <>
+              <View pointerEvents="none" style={at(16, 12)}>
+                <HardShadow color={theme.border} borderRadius={radius.pill}>
+                  <View
+                    style={{
+                      height: 35,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing.space6,
+                      paddingHorizontal: spacing.space10,
+                      backgroundColor: theme.card,
+                      borderColor: theme.border,
+                      borderWidth,
+                      borderRadius: radius.pill,
+                    }}
+                  >
+                    <LiveIndicator />
+                    <Text style={applyFont(theme.font.captionBold, theme.text)}>Live trains</Text>
+                  </View>
+                </HardShadow>
               </View>
-            </HardShadow>
-          </View>
-          <View pointerEvents="none" style={at(16, 554)}>
-            <HardShadow color={theme.border} borderRadius={radius.pill}>
-              <View
-                style={{
-                  height: 44,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: spacing.space7,
-                  paddingHorizontal: spacing.space10,
-                  backgroundColor: theme.card,
-                  borderColor: theme.border,
-                  borderWidth,
-                  borderRadius: radius.pill,
-                }}
-              >
-                <TrainIcon color={theme.accent} />
-                <Text style={applyFont(theme.font.captionBold, theme.text)}>
-                  Tap a train for stops and ETA
-                </Text>
+              <View pointerEvents="none" style={at(16, 554)}>
+                <HardShadow color={theme.border} borderRadius={radius.pill}>
+                  <View
+                    style={{
+                      height: 44,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing.space7,
+                      paddingHorizontal: spacing.space10,
+                      backgroundColor: theme.card,
+                      borderColor: theme.border,
+                      borderWidth,
+                      borderRadius: radius.pill,
+                    }}
+                  >
+                    <TrainIcon color={theme.accent} />
+                    <Text style={applyFont(theme.font.captionBold, theme.text)}>
+                      Tap a train for stops and ETA
+                    </Text>
+                  </View>
+                </HardShadow>
               </View>
-            </HardShadow>
-          </View>
-          <View style={at(330, 550)}>
-            <IconButton label="Recenter map" background="card" onPress={onRecenter}>
-              <LocateIcon color={theme.accent} />
-            </IconButton>
-          </View>
+            </>
+          )}
+          {underground && (
+            <View pointerEvents="none" style={at(mapLastKnownPosition.x, mapLastKnownPosition.y)}>
+              <HardShadow color={theme.border} borderRadius={radius.pill}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing.space5,
+                    paddingVertical: spacing.space4,
+                    paddingHorizontal: spacing.space7,
+                    backgroundColor: theme.tint,
+                    borderColor: theme.border,
+                    borderWidth,
+                    borderRadius: radius.pill,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: radius.pill,
+                      backgroundColor: theme.card,
+                    }}
+                  >
+                    <LocateIcon color={theme.accent} />
+                  </View>
+                  <Text style={applyFont(theme.font.captionBold, theme.accentText)}>
+                    Last known
+                  </Text>
+                </View>
+              </HardShadow>
+            </View>
+          )}
+          {(live || underground) && (
+            <View style={at(330, 550)}>
+              <IconButton label="Recenter map" background="card" onPress={onRecenter}>
+                <LocateIcon color={theme.accent} />
+              </IconButton>
+            </View>
+          )}
         </View>
+        {(underground || feed.status === "loading") && (
+          <View
+            style={{
+              position: "absolute",
+              top: spacing.space16,
+              left: spacing.space16,
+              right: spacing.space16,
+            }}
+          >
+            {underground ? (
+              <TransitUndergroundCard
+                stationName={feed.stationName}
+                detail="Train markers aren’t updating."
+              />
+            ) : (
+              <TransitLoadingSkeletons label="Loading map" count={1} />
+            )}
+          </View>
+        )}
+        {feed.status === "offline" && (
+          <ScrollView
+            style={{ position: "absolute", top: "28%", left: 0, right: 0, bottom: 0 }}
+            contentContainerStyle={{
+              paddingHorizontal: spacing.space16,
+              paddingBottom: spacing.space8,
+            }}
+          >
+            <TransitOfflineCard subject="train positions" onRetry={feed.onRetry} />
+          </ScrollView>
+        )}
       </View>
-      {sheet ? (
+      {live && sheet ? (
         <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
           <BottomSheet
             title={sheet.title}

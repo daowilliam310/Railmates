@@ -12,6 +12,12 @@ import {
 import { applyFont } from "@/components/applyFont";
 import { HardShadow } from "@/components/HardShadow";
 import { StationCard, type StationArrival } from "@/components/StationCard";
+import {
+  TransitLoadingSkeletons,
+  TransitOfflineCard,
+  TransitUndergroundCard,
+} from "@/components/TransitState";
+import { type TransitFeedState } from "@/features/transit/useTransitPreview";
 import { borderWidth, borderWidthEmphasis, hardShadowOffset, radius, spacing } from "@/theme/theme";
 import { useTheme } from "@/theme/useTheme";
 
@@ -25,13 +31,22 @@ export type ArrivalsStation = {
 type ArrivalsScreenProps = {
   agencyName: string;
   stations: ArrivalsStation[];
+  feed?: TransitFeedState;
   onAgencyPress: () => void;
   onStationPress: (stationId: string) => void;
+};
+
+const feedLabels: Record<TransitFeedState["status"], string> = {
+  live: "Live now",
+  loading: "Getting arrivals…",
+  offline: "Offline",
+  underground: "Last updated",
 };
 
 export function ArrivalsScreen({
   agencyName,
   stations,
+  feed = { status: "live" },
   onAgencyPress,
   onStationPress,
 }: ArrivalsScreenProps) {
@@ -41,6 +56,7 @@ export function ArrivalsScreen({
   const normalized = query.trim().toLowerCase();
   const visible = stations.filter((station) => station.name.toLowerCase().includes(normalized));
   const searchLabel = `Search ${agencyName} stations`;
+  const cached = feed.status === "underground" ? feed : null;
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -105,7 +121,7 @@ export function ArrivalsScreen({
           style={{
             paddingHorizontal: spacing.space16,
             paddingVertical: spacing.space8,
-            gap: spacing.space12,
+            gap: cached ? spacing.space10 : spacing.space12,
           }}
         >
           <HardShadow color={theme.border}>
@@ -152,42 +168,62 @@ export function ArrivalsScreen({
               }}
             >
               <LiveIndicator />
-              <Text style={applyFont(theme.font.captionBold, theme.accentText)}>Live now</Text>
-            </View>
-          </View>
-
-          <View style={{ gap: spacing.space8 }}>
-            {visible.map((station) => (
-              <StationCard
-                key={station.stationId}
-                name={station.name}
-                distance={station.distance}
-                arrivals={station.arrivals}
-                onPress={() => onStationPress(station.stationId)}
-              />
-            ))}
-          </View>
-
-          <HardShadow color={theme.border}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.space8,
-                paddingHorizontal: spacing.space12,
-                paddingVertical: spacing.space10,
-                backgroundColor: theme.tint,
-                borderColor: theme.border,
-                borderWidth,
-                borderRadius: radius.card,
-              }}
-            >
-              <RefreshClockIcon />
-              <Text style={applyFont(theme.font.captionSemi, theme.accentText)}>
-                Live estimates refresh every 30 seconds.
+              <Text style={applyFont(theme.font.captionBold, theme.accentText)}>
+                {feedLabels[feed.status]}
               </Text>
             </View>
-          </HardShadow>
+          </View>
+
+          {feed.status === "loading" && (
+            <TransitLoadingSkeletons label="Loading arrivals" count={4} />
+          )}
+          {feed.status === "offline" && (
+            <TransitOfflineCard subject="arrivals" onRetry={feed.onRetry} />
+          )}
+          {cached && (
+            <TransitUndergroundCard
+              stationName={cached.stationName}
+              detail="Arrival times may be out of date."
+            />
+          )}
+          {(feed.status === "live" || cached) && (
+            <>
+              <View style={{ gap: spacing.space8 }}>
+                {visible.map((station) => (
+                  <StationCard
+                    key={station.stationId}
+                    name={station.name}
+                    distance={station.distance}
+                    arrivals={station.arrivals}
+                    onPress={() => onStationPress(station.stationId)}
+                  />
+                ))}
+              </View>
+
+              <HardShadow color={theme.border}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing.space8,
+                    paddingHorizontal: spacing.space12,
+                    paddingVertical: spacing.space10,
+                    backgroundColor: theme.tint,
+                    borderColor: theme.border,
+                    borderWidth,
+                    borderRadius: radius.card,
+                  }}
+                >
+                  <RefreshClockIcon />
+                  <Text style={applyFont(theme.font.captionSemi, theme.accentText)}>
+                    {cached
+                      ? `Cached arrivals · updated ${cached.updatedMinutesAgo} min ago`
+                      : "Live estimates refresh every 30 seconds."}
+                  </Text>
+                </View>
+              </HardShadow>
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

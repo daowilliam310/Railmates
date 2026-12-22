@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { Animated, StyleSheet, type ViewStyle } from "react-native";
 
+import { mapFrame, mapTrains } from "@/data/mock/map";
 import { MapScreen, type MapStationMarker, type MapTrainMarker } from "@/screens/MapScreen";
 import { dark } from "@/theme/theme";
 import { THEME_PREFERENCE_KEY } from "@/theme/themePreference";
@@ -13,20 +15,16 @@ const stations: MapStationMarker[] = [
 
 const trains: MapTrainMarker[] = [
   {
-    trainId: "bart-red-richmond",
+    ...mapTrains[0],
     line: "red",
     label: "Red Line to Richmond",
     initials: "JL",
-    x: 207,
-    y: 271,
   },
   {
-    trainId: "bart-blue-dublin",
+    ...mapTrains[1],
     line: "blue",
     label: "Blue Line to Dublin/Pleasanton",
     initials: null,
-    x: 325,
-    y: 353,
   },
 ];
 
@@ -35,7 +33,7 @@ describe("Map screen", () => {
     await AsyncStorage.clear();
   });
 
-  test("shows the network, a shared ride, and reports presses", async () => {
+  test("shows the network and keeps the shared train pressable after it moves", async () => {
     const onAgencyPress = jest.fn();
     const onTrainPress = jest.fn();
     const onRecenter = jest.fn();
@@ -46,6 +44,7 @@ describe("Map screen", () => {
           places={[{ name: "Oakland", x: 284, y: 285 }]}
           stations={stations}
           trains={trains}
+          trainProgress={new Animated.Value(1)}
           sheet={null}
           onAgencyPress={onAgencyPress}
           onTrainPress={onTrainPress}
@@ -68,7 +67,16 @@ describe("Map screen", () => {
     await fireEvent.press(getByText("BART"));
     expect(onAgencyPress).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(getByLabelText("Red Line to Richmond, JL"));
+    const trainButton = getByLabelText("Red Line to Richmond, JL");
+    const position = StyleSheet.flatten<ViewStyle>(trainButton.props.style);
+    const target = mapTrains[0].motionTarget;
+    expect(Number.parseFloat(String(position?.left))).toBeCloseTo(
+      (target.x / mapFrame.width) * 100,
+    );
+    expect(Number.parseFloat(String(position?.top))).toBeCloseTo(
+      (target.y / mapFrame.height) * 100,
+    );
+    await fireEvent.press(trainButton);
     expect(onTrainPress).toHaveBeenCalledWith("bart-red-richmond");
 
     await fireEvent.press(getByLabelText("Recenter map"));
@@ -139,5 +147,79 @@ describe("Map screen", () => {
     expect(getByText("Oakland").props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ color: dark.textMuted })]),
     );
+  });
+
+  test.each(["loading", "offline"] as const)(
+    "keeps the basemap but hides train controls while %s",
+    async (status) => {
+      const onRetry = jest.fn();
+      const { getByRole, getByText, queryByLabelText, queryByText } = await render(
+        <ThemeProvider>
+          <MapScreen
+            agencyName="BART"
+            places={[]}
+            stations={stations}
+            trains={trains}
+            feed={status === "offline" ? { status, onRetry } : { status }}
+            sheet={{
+              title: "Red Line to Richmond",
+              riderStatus: "Jamie Lee is riding this train",
+              stops: [{ name: "MacArthur", eta: "2 min" }],
+            }}
+            onAgencyPress={() => undefined}
+            onTrainPress={() => undefined}
+            onRecenter={() => undefined}
+            onCloseSheet={() => undefined}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(getByText("MacArthur")).toBeTruthy();
+      expect(queryByText("Live trains")).toBeNull();
+      expect(queryByLabelText("Red Line to Richmond, JL")).toBeNull();
+      expect(queryByLabelText("Recenter map")).toBeNull();
+      expect(queryByText("Jamie Lee is riding this train")).toBeNull();
+
+      if (status === "offline") {
+        expect(getByText("You’re offline")).toBeTruthy();
+        await fireEvent.press(getByRole("button", { name: "Try again" }));
+        expect(onRetry).toHaveBeenCalledTimes(1);
+      } else {
+        expect(getByRole("progressbar", { name: "Loading map" })).toBeTruthy();
+      }
+    },
+  );
+
+  test("shows the last known position without live trains or an open train sheet underground", async () => {
+    const { getByText, getByLabelText, queryByText, queryByLabelText } = await render(
+      <ThemeProvider>
+        <MapScreen
+          agencyName="BART"
+          places={[]}
+          stations={stations}
+          trains={trains}
+          feed={{ status: "underground", stationName: "MacArthur", updatedMinutesAgo: 2 }}
+          sheet={{
+            title: "Red Line to Richmond",
+            riderStatus: "Jamie Lee is riding this train",
+            stops: [{ name: "MacArthur", eta: "2 min" }],
+          }}
+          onAgencyPress={() => undefined}
+          onTrainPress={() => undefined}
+          onRecenter={() => undefined}
+          onCloseSheet={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByText("MacArthur")).toBeTruthy();
+    expect(getByText("Last known")).toBeTruthy();
+    expect(
+      getByText("Showing last known position near MacArthur. Train markers aren’t updating."),
+    ).toBeTruthy();
+    expect(getByLabelText("Recenter map")).toBeTruthy();
+    expect(queryByText("Live trains")).toBeNull();
+    expect(queryByLabelText("Red Line to Richmond, JL")).toBeNull();
+    expect(queryByText("Jamie Lee is riding this train")).toBeNull();
   });
 });

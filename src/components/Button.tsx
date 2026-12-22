@@ -21,6 +21,8 @@ type ButtonProps = {
    * Sign-in and View live map stay ink in both modes.
    */
   outlineColor?: string;
+  /** Override the enabled label color independently of the outline. */
+  labelColor?: string;
 };
 
 export function Button({
@@ -31,6 +33,7 @@ export function Button({
   style,
   fullWidth = false,
   outlineColor,
+  labelColor,
 }: ButtonProps) {
   const { theme } = useTheme();
   const disabled = state === "disabled";
@@ -43,7 +46,9 @@ export function Button({
         : theme.accent;
   const outline = outlineColor ?? theme.border;
   const stroke = tone === "secondary" ? theme.border : outline;
-  const labelColor = disabled ? theme.textMuted : tone === "secondary" ? theme.text : outline;
+  const textColor = disabled
+    ? theme.textMuted
+    : (labelColor ?? (tone === "secondary" ? theme.text : outline));
 
   return (
     <Pressable
@@ -73,7 +78,7 @@ export function Button({
                 borderRadius: radius.card,
               }}
             >
-              <Text style={applyFont(theme.font.button, labelColor)}>{label}</Text>
+              <Text style={applyFont(theme.font.button, textColor)}>{label}</Text>
             </View>
           </HardShadow>
         );
