@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { type PropsWithChildren } from "react";
 
+import { RideSharingProvider } from "@/features/ride/RideSharingProvider";
 import { RideSharingScreen, type RideAudience } from "@/screens/RideSharingScreen";
 import { dark } from "@/theme/theme";
 import { THEME_PREFERENCE_KEY } from "@/theme/themePreference";
@@ -13,6 +15,14 @@ const audience: RideAudience[] = [
   { userId: "user-noor", name: "Noor Reyes", allowed: false },
 ];
 
+function Providers({ children }: PropsWithChildren) {
+  return (
+    <ThemeProvider>
+      <RideSharingProvider>{children}</RideSharingProvider>
+    </ThemeProvider>
+  );
+}
+
 describe("Ride sharing screen", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
@@ -20,10 +30,9 @@ describe("Ride sharing screen", () => {
 
   test("pauses sharing and keeps friend permissions", async () => {
     const onBack = jest.fn();
-    const { getByLabelText, getByText, queryByText } = await render(
-      <ThemeProvider>
-        <RideSharingScreen audience={audience} onBack={onBack} />
-      </ThemeProvider>,
+    const settings = <RideSharingScreen audience={audience} onBack={onBack} />;
+    const { getByLabelText, getByText, queryByText, rerender } = await render(
+      <Providers>{settings}</Providers>,
     );
 
     expect(getByText("Share the ride, not your location.")).toBeTruthy();
@@ -47,6 +56,11 @@ describe("Ride sharing screen", () => {
     await fireEvent.press(getByLabelText("Jordan Patel"));
     expect(getByLabelText("Jordan Patel").props.accessibilityState).toEqual({ checked: true });
 
+    await rerender(<Providers />);
+    await rerender(<Providers>{settings}</Providers>);
+    expect(getByText("Ride sharing is paused")).toBeTruthy();
+    expect(getByLabelText("Jordan Patel").props.accessibilityState).toEqual({ checked: true });
+
     await fireEvent.press(getByText("Resume sharing"));
     expect(getByText("Share the ride, not your location.")).toBeTruthy();
     expect(getByLabelText("Share my ride status").props.accessibilityState).toEqual({
@@ -61,9 +75,9 @@ describe("Ride sharing screen", () => {
   test("uses muted explanation copy in dark mode", async () => {
     await AsyncStorage.setItem(THEME_PREFERENCE_KEY, "dark");
     const { getByText } = await render(
-      <ThemeProvider>
+      <Providers>
         <RideSharingScreen audience={audience} onBack={() => undefined} />
-      </ThemeProvider>,
+      </Providers>,
     );
 
     await waitFor(() => {

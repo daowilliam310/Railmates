@@ -168,3 +168,17 @@ export function WifiIcon({ color }: IconProps) {
     </Svg>
   );
 }
+
+export function ShieldIcon({ color }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 21 21" fill="none">
+      <Path
+        d="M 3.5 8.75 L 5.25 10.5 L 8.75 7 M 6.125 17.5 C 6.125 17.5 12.25 14.875 12.25 9.625 L 12.25 2.625 L 6.125 0 L 0 2.625 L 0 9.625 C 0 14.875 6.125 17.5 6.125 17.5 Z"
+        transform="translate(4.375 1.75)"
+        stroke={color}
+        strokeWidth={1.9845}
+        {...stroke}
+      />
+    </Svg>
+  );
+}

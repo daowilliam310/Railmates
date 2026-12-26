@@ -222,4 +222,76 @@ describe("Map screen", () => {
     expect(queryByLabelText("Red Line to Richmond, JL")).toBeNull();
     expect(queryByText("Jamie Lee is riding this train")).toBeNull();
   });
+
+  test.each(["preview", "no train data"])(
+    "keeps station labels and offers recenter in the empty map (%s)",
+    async (source) => {
+      const onRecenter = jest.fn();
+      const { getByRole, getByText, queryByLabelText, queryByText } = await render(
+        <ThemeProvider>
+          <MapScreen
+            agencyName="BART"
+            places={[]}
+            stations={stations}
+            trains={source === "preview" ? trains : []}
+            feed={source === "preview" ? { status: "empty" } : { status: "live" }}
+            sheet={{
+              title: "Red Line to Richmond",
+              riderStatus: "Jamie Lee is riding this train",
+              stops: [{ name: "MacArthur", eta: "2 min" }],
+            }}
+            onAgencyPress={() => undefined}
+            onTrainPress={() => undefined}
+            onRecenter={onRecenter}
+            onCloseSheet={() => undefined}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(getByText("MacArthur")).toBeTruthy();
+      expect(getByRole("header", { name: "No trains in this area" })).toBeTruthy();
+      expect(queryByText("Live trains")).toBeNull();
+      expect(queryByText("Tap a train for stops and ETA")).toBeNull();
+      expect(queryByLabelText("Red Line to Richmond, JL")).toBeNull();
+      expect(queryByText("Jamie Lee is riding this train")).toBeNull();
+      await fireEvent.press(getByRole("button", { name: "Recenter map" }));
+      expect(onRecenter).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  test("keeps live trains and friend markers usable when sharing is off", async () => {
+    await AsyncStorage.setItem(THEME_PREFERENCE_KEY, "dark");
+    const onSharingSettings = jest.fn();
+    const onTrainPress = jest.fn();
+    const { getByLabelText, getByRole, getByText } = await render(
+      <ThemeProvider>
+        <MapScreen
+          agencyName="BART"
+          places={[]}
+          stations={stations}
+          trains={trains}
+          sheet={null}
+          onSharingSettings={onSharingSettings}
+          onAgencyPress={() => undefined}
+          onTrainPress={onTrainPress}
+          onRecenter={() => undefined}
+          onCloseSheet={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByRole("header", { name: "Ride sharing is off" })).toBeTruthy();
+    expect(getByLabelText("Recenter map")).toBeTruthy();
+    const detail = "You can still see live trains. Your ride status isn’t visible to friends.";
+    await waitFor(() => {
+      expect(getByText(detail).props.style).toEqual(
+        expect.arrayContaining([expect.objectContaining({ color: dark.textMuted })]),
+      );
+    });
+
+    await fireEvent.press(getByLabelText("Red Line to Richmond, JL"));
+    expect(onTrainPress).toHaveBeenCalledWith("bart-red-richmond");
+    await fireEvent.press(getByRole("button", { name: "Sharing settings" }));
+    expect(onSharingSettings).toHaveBeenCalledTimes(1);
+  });
 });

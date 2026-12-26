@@ -1,11 +1,13 @@
+import { type ReactNode } from "react";
 import { Text, View } from "react-native";
 
-import { RefreshClockIcon } from "@/components/ArrivalsArt";
+import { RefreshClockIcon, SearchIcon } from "@/components/ArrivalsArt";
 import { applyFont } from "@/components/applyFont";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
-import { WifiIcon } from "@/components/icons";
-import { borderWidth, primitives, spacing } from "@/theme/theme";
+import { ShieldIcon, WifiIcon } from "@/components/icons";
+import { type BartDepartureProblem } from "@/features/transit/useBartDepartures";
+import { borderWidth, primitives, radius, spacing } from "@/theme/theme";
 import { useTheme } from "@/theme/useTheme";
 
 export function TransitLoadingSkeletons({ label, count }: { label: string; count: number }) {
@@ -120,5 +122,127 @@ export function TransitUndergroundCard({
         {`Showing last known position near ${stationName}. ${detail}`}
       </Text>
     </Card>
+  );
+}
+
+type TransitActionCardProps = {
+  title: string;
+  detail: string;
+  action?: { label: string; onPress: () => void };
+};
+
+function TransitActionCard({
+  title,
+  detail,
+  action,
+  icon,
+  tinted = false,
+}: TransitActionCardProps & { icon: ReactNode; tinted?: boolean }) {
+  const { theme, mode } = useTheme();
+
+  return (
+    <Card
+      style={{
+        padding: spacing.space14,
+        gap: spacing.space8,
+        backgroundColor: tinted ? theme.tint : theme.card,
+      }}
+    >
+      <View style={{ flexDirection: "row", gap: spacing.space8, alignItems: "center" }}>
+        <View
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: radius.pill,
+            backgroundColor: theme.card,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessible={false}
+        >
+          {icon}
+        </View>
+        <Text
+          accessibilityRole="header"
+          style={[applyFont(theme.font.directionTitle, theme.text), { flexShrink: 1 }]}
+        >
+          {title}
+        </Text>
+      </View>
+      <Text
+        accessibilityLiveRegion="polite"
+        style={[
+          applyFont(theme.font.bodyMedium, mode === "dark" ? theme.textMuted : theme.text),
+          { minHeight: 34 },
+        ]}
+      >
+        {detail}
+      </Text>
+      {action && (
+        <Button
+          label={action.label}
+          tone="ghost"
+          outlineColor={primitives.ink}
+          fullWidth
+          onPress={action.onPress}
+        />
+      )}
+    </Card>
+  );
+}
+
+export function TransitEmptyCard(props: TransitActionCardProps) {
+  const { mode } = useTheme();
+  return <TransitActionCard {...props} icon={<SearchIcon mode={mode} />} />;
+}
+
+export function BartDepartureProblemCard({ state }: { state: BartDepartureProblem }) {
+  const { theme } = useTheme();
+  const cached = state.status === "cached";
+  const observedTime = cached
+    ? new Date(state.updatedAt).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/Los_Angeles",
+        timeZoneName: "short",
+      })
+    : null;
+
+  return (
+    <TransitActionCard
+      title={cached ? "Showing last reported estimates" : "BART estimates are unavailable"}
+      detail={
+        observedTime
+          ? `BART reported these times at ${observedTime}. They may be out of date.`
+          : "Railmates couldn’t get current departure estimates from BART. Please try again."
+      }
+      icon={cached ? <RefreshClockIcon /> : <WifiIcon color={theme.accent} />}
+      action={{ label: "Try again", onPress: state.onRetry }}
+    />
+  );
+}
+
+export function TransitSharingOffCard({
+  subject,
+  onSettings,
+  demo = false,
+}: {
+  subject: "arrivals" | "trains";
+  onSettings: () => void;
+  demo?: boolean;
+}) {
+  const { theme } = useTheme();
+  const privacyCopy =
+    subject === "arrivals"
+      ? "Friends can’t see your ride status."
+      : "Your ride status isn’t visible to friends.";
+  return (
+    <TransitActionCard
+      title="Ride sharing is off"
+      detail={`You can still see ${demo ? "mock" : "live"} ${subject}. ${privacyCopy}`}
+      icon={<ShieldIcon color={theme.accent} />}
+      tinted
+      action={{ label: "Sharing settings", onPress: onSettings }}
+    />
   );
 }

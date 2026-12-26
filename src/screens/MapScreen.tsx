@@ -10,8 +10,10 @@ import { LocateIcon, TrainIcon } from "@/components/icons";
 import { IconButton } from "@/components/IconButton";
 import { StationDot } from "@/components/StationDot";
 import {
+  TransitEmptyCard,
   TransitLoadingSkeletons,
   TransitOfflineCard,
+  TransitSharingOffCard,
   TransitUndergroundCard,
 } from "@/components/TransitState";
 import { mapFrame, mapLastKnownPosition } from "@/data/mock/map";
@@ -65,6 +67,7 @@ type MapScreenProps = {
   feed?: TransitFeedState;
   trainProgress?: Animated.Value;
   sheet: MapTrainSheet | null;
+  onSharingSettings?: () => void;
   onAgencyPress: () => void;
   onTrainPress: (trainId: string) => void;
   onRecenter: () => void;
@@ -102,6 +105,7 @@ export function MapScreen({
   feed = { status: "live" },
   trainProgress,
   sheet,
+  onSharingSettings,
   onAgencyPress,
   onTrainPress,
   onRecenter,
@@ -110,7 +114,9 @@ export function MapScreen({
 }: MapScreenProps) {
   const { theme, mode } = useTheme();
   const quiet = mode === "dark" ? theme.textMuted : theme.text;
-  const live = feed.status === "live";
+  const live = feed.status === "live" && trains.length > 0;
+  const sharingSettings = live ? onSharingSettings : undefined;
+  const empty = feed.status === "empty" || (feed.status === "live" && !live);
   const underground = feed.status === "underground";
 
   return (
@@ -169,7 +175,7 @@ export function MapScreen({
       </View>
 
       <View style={{ flex: 1, backgroundColor: theme.map.water }}>
-        <BayAreaMap dimmed={!live && !underground} />
+        <BayAreaMap dimmed={feed.status === "loading" || feed.status === "offline"} />
         <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           {places.map((place) => (
             <Text
@@ -251,7 +257,7 @@ export function MapScreen({
               </HardShadow>
             </AnimatedTrainButton>
           ))}
-          {live && (
+          {live && !sharingSettings && (
             <>
               <View pointerEvents="none" style={at(16, 12)}>
                 <HardShadow color={theme.border} borderRadius={radius.pill}>
@@ -340,7 +346,7 @@ export function MapScreen({
             </View>
           )}
         </View>
-        {(underground || feed.status === "loading") && (
+        {(underground || feed.status === "loading" || sharingSettings) && (
           <View
             style={{
               position: "absolute",
@@ -349,7 +355,9 @@ export function MapScreen({
               right: spacing.space16,
             }}
           >
-            {underground ? (
+            {sharingSettings ? (
+              <TransitSharingOffCard subject="trains" onSettings={sharingSettings} />
+            ) : underground ? (
               <TransitUndergroundCard
                 stationName={feed.stationName}
                 detail="Train markers aren’t updating."
@@ -359,7 +367,7 @@ export function MapScreen({
             )}
           </View>
         )}
-        {feed.status === "offline" && (
+        {(feed.status === "offline" || empty) && (
           <ScrollView
             style={{ position: "absolute", top: "28%", left: 0, right: 0, bottom: 0 }}
             contentContainerStyle={{
@@ -367,7 +375,15 @@ export function MapScreen({
               paddingBottom: spacing.space8,
             }}
           >
-            <TransitOfflineCard subject="train positions" onRetry={feed.onRetry} />
+            {feed.status === "offline" ? (
+              <TransitOfflineCard subject="train positions" onRetry={feed.onRetry} />
+            ) : (
+              <TransitEmptyCard
+                title="No trains in this area"
+                detail={`No trains are visible in this area. Recenter to the ${agencyName} network.`}
+                action={{ label: "Recenter map", onPress: onRecenter }}
+              />
+            )}
           </ScrollView>
         )}
       </View>

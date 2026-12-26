@@ -13,10 +13,14 @@ import { applyFont } from "@/components/applyFont";
 import { HardShadow } from "@/components/HardShadow";
 import { StationCard, type StationArrival } from "@/components/StationCard";
 import {
+  BartDepartureProblemCard,
+  TransitEmptyCard,
   TransitLoadingSkeletons,
   TransitOfflineCard,
+  TransitSharingOffCard,
   TransitUndergroundCard,
 } from "@/components/TransitState";
+import { type BartDepartureProblem } from "@/features/transit/useBartDepartures";
 import { type TransitFeedState } from "@/features/transit/useTransitPreview";
 import { borderWidth, borderWidthEmphasis, hardShadowOffset, radius, spacing } from "@/theme/theme";
 import { useTheme } from "@/theme/useTheme";
@@ -26,37 +30,57 @@ export type ArrivalsStation = {
   name: string;
   distance: string;
   arrivals: StationArrival[];
+  emptyMessage?: string;
 };
+
+type ArrivalsFeedState =
+  Exclude<TransitFeedState, { status: "empty" }> | BartDepartureProblem | { status: "mock" };
 
 type ArrivalsScreenProps = {
   agencyName: string;
   stations: ArrivalsStation[];
-  feed?: TransitFeedState;
+  feed?: ArrivalsFeedState;
+  sectionTitle?: string;
+  initialQuery?: string;
+  onSharingSettings?: () => void;
   onAgencyPress: () => void;
   onStationPress: (stationId: string) => void;
 };
 
-const feedLabels: Record<TransitFeedState["status"], string> = {
+const feedLabels: Record<ArrivalsFeedState["status"], string> = {
   live: "Live now",
   loading: "Getting arrivals…",
   offline: "Offline",
   underground: "Last updated",
+  cached: "Last reported",
+  unavailable: "Unavailable",
+  mock: "Mock estimates",
 };
 
 export function ArrivalsScreen({
   agencyName,
   stations,
   feed = { status: "live" },
+  sectionTitle = "Nearby stations",
+  initialQuery = "",
+  onSharingSettings,
   onAgencyPress,
   onStationPress,
 }: ArrivalsScreenProps) {
   const { theme, mode } = useTheme();
   const quiet = mode === "dark" ? theme.textMuted : theme.text;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const normalized = query.trim().toLowerCase();
   const visible = stations.filter((station) => station.name.toLowerCase().includes(normalized));
   const searchLabel = `Search ${agencyName} stations`;
   const cached = feed.status === "underground" ? feed : null;
+  const isMock = feed.status === "mock";
+  const bartProblem = feed.status === "cached" || feed.status === "unavailable" ? feed : null;
+  const showResults =
+    feed.status === "live" || feed.status === "cached" || isMock || cached !== null;
+  const sharingSettings = feed.status === "live" || isMock ? onSharingSettings : undefined;
+  const empty = showResults && visible.length === 0;
+  const statusLabel = empty ? (normalized ? "No matches" : "No stations") : feedLabels[feed.status];
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -121,7 +145,7 @@ export function ArrivalsScreen({
           style={{
             paddingHorizontal: spacing.space16,
             paddingVertical: spacing.space8,
-            gap: cached ? spacing.space10 : spacing.space12,
+            gap: cached || sharingSettings ? spacing.space10 : spacing.space12,
           }}
         >
           <HardShadow color={theme.border}>
@@ -159,7 +183,9 @@ export function ArrivalsScreen({
               justifyContent: "space-between",
             }}
           >
-            <Text style={applyFont(theme.font.sectionTitle, theme.text)}>Nearby stations</Text>
+            <Text style={[applyFont(theme.font.sectionTitle, theme.text), { flexShrink: 1 }]}>
+              {sectionTitle}
+            </Text>
             <View
               style={{
                 flexDirection: "row",
@@ -167,10 +193,8 @@ export function ArrivalsScreen({
                 gap: spacing.space5,
               }}
             >
-              <LiveIndicator />
-              <Text style={applyFont(theme.font.captionBold, theme.accentText)}>
-                {feedLabels[feed.status]}
-              </Text>
+              {!isMock && !bartProblem && <LiveIndicator />}
+              <Text style={applyFont(theme.font.captionBold, theme.accentText)}>{statusLabel}</Text>
             </View>
           </View>
 
@@ -180,13 +204,30 @@ export function ArrivalsScreen({
           {feed.status === "offline" && (
             <TransitOfflineCard subject="arrivals" onRetry={feed.onRetry} />
           )}
+          {bartProblem && <BartDepartureProblemCard state={bartProblem} />}
           {cached && (
             <TransitUndergroundCard
               stationName={cached.stationName}
               detail="Arrival times may be out of date."
             />
           )}
-          {(feed.status === "live" || cached) && (
+          {sharingSettings && (
+            <TransitSharingOffCard subject="arrivals" onSettings={sharingSettings} demo={isMock} />
+          )}
+          {empty && (
+            <TransitEmptyCard
+              title={normalized ? "No matching stations" : "No nearby stations"}
+              detail={
+                normalized
+                  ? `No ${agencyName} stations match this search. Clear your search to start over.`
+                  : `There are no ${agencyName} stations to display.`
+              }
+              action={
+                normalized ? { label: "Clear search", onPress: () => setQuery("") } : undefined
+              }
+            />
+          )}
+          {showResults && !empty && (
             <>
               <View style={{ gap: spacing.space8 }}>
                 {visible.map((station) => (
@@ -195,33 +236,38 @@ export function ArrivalsScreen({
                     name={station.name}
                     distance={station.distance}
                     arrivals={station.arrivals}
+                    emptyMessage={station.emptyMessage}
                     onPress={() => onStationPress(station.stationId)}
                   />
                 ))}
               </View>
 
-              <HardShadow color={theme.border}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: spacing.space8,
-                    paddingHorizontal: spacing.space12,
-                    paddingVertical: spacing.space10,
-                    backgroundColor: theme.tint,
-                    borderColor: theme.border,
-                    borderWidth,
-                    borderRadius: radius.card,
-                  }}
-                >
-                  <RefreshClockIcon />
-                  <Text style={applyFont(theme.font.captionSemi, theme.accentText)}>
-                    {cached
-                      ? `Cached arrivals · updated ${cached.updatedMinutesAgo} min ago`
-                      : "Live estimates refresh every 30 seconds."}
-                  </Text>
-                </View>
-              </HardShadow>
+              {feed.status !== "cached" && (
+                <HardShadow color={theme.border}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing.space8,
+                      paddingHorizontal: spacing.space12,
+                      paddingVertical: spacing.space10,
+                      backgroundColor: theme.tint,
+                      borderColor: theme.border,
+                      borderWidth,
+                      borderRadius: radius.card,
+                    }}
+                  >
+                    <RefreshClockIcon />
+                    <Text style={applyFont(theme.font.captionSemi, theme.accentText)}>
+                      {cached
+                        ? `Cached arrivals · updated ${cached.updatedMinutesAgo} min ago`
+                        : isMock
+                          ? "Demo estimates aren’t based on current service."
+                          : "Live estimates refresh every 30 seconds."}
+                    </Text>
+                  </View>
+                </HardShadow>
+              )}
             </>
           )}
         </View>

@@ -39,7 +39,7 @@ describe("Arrivals screen", () => {
   test("lists nearby stations, filters them, and reports presses", async () => {
     const onAgencyPress = jest.fn();
     const onStationPress = jest.fn();
-    const { getByLabelText, getByTestId, getByText, queryByText } = await render(
+    const { getByLabelText, getByRole, getByTestId, getByText, queryByText } = await render(
       <ThemeProvider>
         <ArrivalsScreen
           agencyName="BART"
@@ -67,6 +67,18 @@ describe("Arrivals screen", () => {
     await fireEvent.changeText(getByLabelText("Search BART stations"), "west");
     expect(getByText("West Oakland")).toBeTruthy();
     expect(queryByText("MacArthur")).toBeNull();
+
+    await fireEvent.changeText(getByLabelText("Search BART stations"), "  Mission Bay  ");
+    expect(getByText("No matches")).toBeTruthy();
+    expect(getByRole("header", { name: "No matching stations" })).toBeTruthy();
+    expect(queryByText("Live estimates refresh every 30 seconds.")).toBeNull();
+    expect(queryByText("West Oakland")).toBeNull();
+
+    await fireEvent.press(getByRole("button", { name: "Clear search" }));
+    expect(getByLabelText("Search BART stations").props.value).toBe("");
+    expect(getByText("Live now")).toBeTruthy();
+    expect(getByText("MacArthur")).toBeTruthy();
+    expect(queryByText("No matching stations")).toBeNull();
   });
 
   test("keeps the same stations in dark mode", async () => {
@@ -92,6 +104,34 @@ describe("Arrivals screen", () => {
     expect(getByText("Live now").props.style).toEqual(
       expect.objectContaining({ color: dark.accentText }),
     );
+  });
+
+  test("starts the editable empty preview with a dark-themed search result", async () => {
+    await AsyncStorage.setItem(THEME_PREFERENCE_KEY, "dark");
+    const { getByLabelText, getByText, queryByText } = await render(
+      <ThemeProvider>
+        <ArrivalsScreen
+          agencyName="BART"
+          stations={stations}
+          initialQuery="Mission Bay"
+          onAgencyPress={() => undefined}
+          onStationPress={() => undefined}
+        />
+      </ThemeProvider>,
+    );
+
+    const search = getByLabelText("Search BART stations");
+    expect(search.props.value).toBe("Mission Bay");
+    const detail = "No BART stations match this search. Clear your search to start over.";
+    await waitFor(() => {
+      expect(getByText(detail).props.style).toEqual(
+        expect.arrayContaining([expect.objectContaining({ color: dark.textMuted })]),
+      );
+    });
+
+    await fireEvent.changeText(search, "macarthur");
+    expect(getByText("MacArthur")).toBeTruthy();
+    expect(queryByText(detail)).toBeNull();
   });
 
   test("shows a loading skeleton instead of fixture estimates", async () => {
@@ -121,6 +161,7 @@ describe("Arrivals screen", () => {
           agencyName="BART"
           stations={stations}
           feed={{ status: "offline", onRetry }}
+          onSharingSettings={() => undefined}
           onAgencyPress={() => undefined}
           onStationPress={() => undefined}
         />
@@ -130,6 +171,7 @@ describe("Arrivals screen", () => {
     expect(getByText("You’re offline")).toBeTruthy();
     expect(queryByText("Live now")).toBeNull();
     expect(queryByText("Richmond · 4 min")).toBeNull();
+    expect(queryByText("Ride sharing is off")).toBeNull();
     await fireEvent.press(getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -160,4 +202,66 @@ describe("Arrivals screen", () => {
     await fireEvent.press(getByText("19th St Oakland"));
     expect(onStationPress).toHaveBeenCalledWith("19TH");
   });
+
+  test("opens sharing settings without hiding live arrivals or station search", async () => {
+    const onSharingSettings = jest.fn();
+    const onStationPress = jest.fn();
+    const { getByLabelText, getByRole, getByText } = await render(
+      <ThemeProvider>
+        <ArrivalsScreen
+          agencyName="BART"
+          stations={stations}
+          onSharingSettings={onSharingSettings}
+          onAgencyPress={() => undefined}
+          onStationPress={onStationPress}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(getByRole("header", { name: "Ride sharing is off" })).toBeTruthy();
+    expect(getByText("Live now")).toBeTruthy();
+    expect(getByText("Richmond · 4 min")).toBeTruthy();
+    await fireEvent.press(getByRole("button", { name: "Sharing settings" }));
+    expect(onSharingSettings).toHaveBeenCalledTimes(1);
+
+    await fireEvent.changeText(getByLabelText("Search BART stations"), "west");
+    await fireEvent.press(getByText("West Oakland"));
+    expect(onStationPress).toHaveBeenCalledWith("WOAK");
+  });
+
+  test.each(["cached", "unavailable"] as const)(
+    "labels BART estimates as %s without claiming they are live",
+    async (status) => {
+      const onRetry = jest.fn();
+      const { getByRole, queryByText } = await render(
+        <ThemeProvider>
+          <ArrivalsScreen
+            agencyName="BART"
+            stations={stations}
+            sectionTitle="Oakland area stations"
+            feed={
+              status === "cached"
+                ? { status, updatedAt: Date.UTC(2026, 11, 26, 20), onRetry }
+                : { status, onRetry }
+            }
+            onAgencyPress={() => undefined}
+            onStationPress={() => undefined}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(queryByText("Live now")).toBeNull();
+      expect(queryByText("Live estimates refresh every 30 seconds.")).toBeNull();
+      if (status === "cached") {
+        expect(queryByText("Richmond · 4 min")).toBeTruthy();
+        expect(queryByText(/may be out of date/)).toBeTruthy();
+      } else {
+        expect(queryByText("Richmond · 4 min")).toBeNull();
+        expect(queryByText("BART estimates are unavailable")).toBeTruthy();
+      }
+
+      await fireEvent.press(getByRole("button", { name: "Try again" }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    },
+  );
 });

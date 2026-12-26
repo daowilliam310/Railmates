@@ -16,10 +16,11 @@ type StationCardProps = {
   name: string;
   distance: string;
   arrivals: StationArrival[];
+  emptyMessage?: string;
   onPress?: () => void;
 };
 
-export function StationCard({ name, distance, arrivals, onPress }: StationCardProps) {
+export function StationCard({ name, distance, arrivals, emptyMessage, onPress }: StationCardProps) {
   const { theme, mode } = useTheme();
   const distanceColor = mode === "dark" ? theme.textMuted : theme.text;
 
@@ -42,18 +43,23 @@ export function StationCard({ name, distance, arrivals, onPress }: StationCardPr
         >
           <View style={{ gap: spacing.space2, flexShrink: 1 }}>
             <Text style={applyFont(theme.font.emphasis, theme.text)}>{name}</Text>
-            <Text style={applyFont(theme.font.caption, distanceColor)}>{distance}</Text>
+            {distance ? (
+              <Text style={applyFont(theme.font.caption, distanceColor)}>{distance}</Text>
+            ) : null}
           </View>
           <ChevronIcon color={theme.textMuted} />
         </View>
-        <View style={{ flexDirection: "row", gap: spacing.space5 }}>
-          {arrivals.map((arrival) => (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.space5 }}>
+          {arrivals.map((arrival, index) => (
             <LineChip
-              key={`${arrival.line}-${arrival.label}`}
+              key={`${arrival.line}-${arrival.label}-${index}`}
               line={arrival.line}
               label={arrival.label}
             />
           ))}
+          {arrivals.length === 0 && emptyMessage && (
+            <Text style={applyFont(theme.font.caption, distanceColor)}>{emptyMessage}</Text>
+          )}
         </View>
       </Card>
     </Pressable>

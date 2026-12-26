@@ -7,12 +7,14 @@ import { mapPlaces, mapStations, mapTrainMotion, mapTrains } from "@/data/mock/m
 import { findStation, trainSheet } from "@/data/mock/selectors";
 import { friends } from "@/data/mock/social";
 import { trains } from "@/data/mock/transit";
+import { useSharingSettingsNotice } from "@/features/ride/useSharingSettingsNotice";
 import { useTransitPreview } from "@/features/transit/useTransitPreview";
 import { MapScreen } from "@/screens/MapScreen";
 
 export default function MapRoute() {
   const router = useRouter();
   const feed = useTransitPreview();
+  const onSharingSettings = useSharingSettingsNotice();
   const isLive = feed.status === "live";
   const [trainProgress] = useState(() => new Animated.Value(0));
   useFocusEffect(
@@ -107,13 +109,19 @@ export default function MapRoute() {
           ? { title: selected.title, riderStatus: selected.riderStatus, stops: selected.stops }
           : null
       }
+      onSharingSettings={onSharingSettings}
       onAgencyPress={() => router.push("/transit-agencies")}
       onTrainPress={(trainId) => {
         setClosedFocus(focus ?? null);
         setPickedTrainId(trainId);
       }}
       onRecenter={() => {
-        // The illustrated map has no camera to recenter.
+        // The illustrated map has no camera. Recenter exits the simulated empty area.
+        if (feed.status === "empty") {
+          setClosedFocus(focus ?? null);
+          setPickedTrainId(null);
+          router.setParams({ preview: undefined });
+        }
       }}
       onCloseSheet={() => {
         setClosedFocus(focus ?? null);

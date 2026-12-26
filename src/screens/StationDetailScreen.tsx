@@ -8,7 +8,13 @@ import { Banner } from "@/components/Banner";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import {
+  BartDepartureProblemCard,
+  TransitEmptyCard,
+  TransitLoadingSkeletons,
+} from "@/components/TransitState";
 import { type DepartureDirection, type ServiceAlert } from "@/data/mock/types";
+import { type BartDeparturesFeed } from "@/features/transit/useBartDepartures";
 import { hardShadowOffset, primitives, spacing, type LineName } from "@/theme/theme";
 import { useTheme } from "@/theme/useTheme";
 
@@ -30,6 +36,9 @@ type StationDetailScreenProps = {
   distance: string;
   alert: ServiceAlert | null;
   groups: StationDirectionGroup[];
+  bartFeed?: BartDeparturesFeed | null;
+  mockEstimates?: boolean;
+  emptyMessage?: string;
   onBack: () => void;
   onMapPress: () => void;
 };
@@ -45,6 +54,9 @@ export function StationDetailScreen({
   distance,
   alert,
   groups,
+  bartFeed,
+  mockEstimates,
+  emptyMessage,
   onBack,
   onMapPress,
 }: StationDetailScreenProps) {
@@ -75,10 +87,27 @@ export function StationDetailScreen({
           <Text style={applyFont(theme.font.captionBold, quiet)}>{areaLabel}</Text>
           <Text style={applyFont(theme.font.stationTitle, theme.text)}>{name}</Text>
           <Text style={applyFont(theme.font.bodyMedium, distanceColor)}>{distance}</Text>
+          {(bartFeed?.status === "live" || mockEstimates) && (
+            <Text style={applyFont(theme.font.captionBold, quiet)}>
+              {mockEstimates ? "Mock departure estimates" : "Live BART departures"}
+            </Text>
+          )}
           {alert ? <Banner state="warning" title={alert.title} message={alert.message} /> : null}
+          {bartFeed?.status === "loading" && (
+            <TransitLoadingSkeletons label="Loading departures" count={2} />
+          )}
+          {(bartFeed?.status === "cached" || bartFeed?.status === "unavailable") && (
+            <BartDepartureProblemCard state={bartFeed} />
+          )}
+          {emptyMessage && (
+            <TransitEmptyCard
+              title={emptyMessage}
+              detail="Check again for updated departure estimates."
+            />
+          )}
           {groups.map((group) => (
             <Card
-              key={group.direction}
+              key={`${group.direction}-${group.platform}`}
               style={{
                 paddingHorizontal: spacing.space14,
                 paddingVertical: spacing.space13,
@@ -114,7 +143,7 @@ export function StationDetailScreen({
             </Card>
           ))}
           <Button
-            label="View live map"
+            label={bartFeed ? "View map preview" : "View live map"}
             tone="ghost"
             fullWidth
             outlineColor={primitives.ink}

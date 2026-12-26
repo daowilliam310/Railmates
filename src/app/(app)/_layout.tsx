@@ -1,10 +1,11 @@
 import { Redirect, Stack } from "expo-router";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { RideSharingProvider } from "@/features/ride/RideSharingProvider";
 import { useTheme } from "@/theme/useTheme";
 
 export default function AppLayout() {
-  const { status } = useAuth();
+  const { status, account } = useAuth();
   const { theme } = useTheme();
 
   if (status === "loading") {
@@ -15,11 +16,13 @@ export default function AppLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.bg },
-      }}
-    />
+    <RideSharingProvider key={account?.userId}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.bg },
+        }}
+      />
+    </RideSharingProvider>
   );
 }

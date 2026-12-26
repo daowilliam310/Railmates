@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -7,6 +6,7 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Toggle } from "@/components/Toggle";
+import { useRideSharing } from "@/features/ride/RideSharingProvider";
 import { borderWidth, borderWidthEmphasis, hardShadowOffset, spacing } from "@/theme/theme";
 import { useTheme } from "@/theme/useTheme";
 
@@ -36,21 +36,9 @@ const pausedCopy = {
 export function RideSharingScreen({ audience, onBack }: RideSharingScreenProps) {
   const { theme, mode } = useTheme();
   const quiet = mode === "dark" ? theme.textMuted : theme.text;
-  const [shareStatus, setShareStatus] = useState(true);
-  const [onBart, setOnBart] = useState(false);
-  const [allowed, setAllowed] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(audience.map((friend) => [friend.userId, friend.allowed])),
-  );
+  const { shareStatus, setShareStatus, onBart, setOnBart, audienceOverrides, setAllowed } =
+    useRideSharing();
   const copy = shareStatus ? sharingCopy : pausedCopy;
-
-  function pause() {
-    setShareStatus(false);
-    setOnBart(false);
-  }
-
-  function resume() {
-    setShareStatus(true);
-  }
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -103,12 +91,7 @@ export function RideSharingScreen({ audience, onBack }: RideSharingScreenProps) 
               <Toggle
                 accessibilityLabel="Share my ride status"
                 value={shareStatus}
-                onValueChange={(next) => {
-                  setShareStatus(next);
-                  if (!next) {
-                    setOnBart(false);
-                  }
-                }}
+                onValueChange={setShareStatus}
               />
             </View>
             <View style={{ height: 1, backgroundColor: theme.edge }} />
@@ -134,7 +117,7 @@ export function RideSharingScreen({ audience, onBack }: RideSharingScreenProps) 
             label={shareStatus ? "Pause sharing" : "Resume sharing"}
             tone="secondary"
             fullWidth
-            onPress={shareStatus ? pause : resume}
+            onPress={() => setShareStatus(!shareStatus)}
           />
 
           <Text style={applyFont(theme.font.audienceTitle, theme.text)}>Who can see my ride</Text>
@@ -162,10 +145,8 @@ export function RideSharingScreen({ audience, onBack }: RideSharingScreenProps) 
                   </Text>
                   <Toggle
                     accessibilityLabel={friend.name}
-                    value={allowed[friend.userId] ?? false}
-                    onValueChange={(next) => {
-                      setAllowed((current) => ({ ...current, [friend.userId]: next }));
-                    }}
+                    value={audienceOverrides[friend.userId] ?? friend.allowed}
+                    onValueChange={(next) => setAllowed(friend.userId, next)}
                   />
                 </View>
               </View>
